@@ -1,1 +1,22 @@
-{"name":"Ebenezer","short_name":"Ebenezer","start_url":"./","display":"standalone","background_color":"#1f3b35","theme_color":"#1f3b35","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Ebenezer \u2014 Personal Growth",
+  "short_name": "Ebenezer",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "description": "A thoughtful space for faith, discipline, learning and intentional growth.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

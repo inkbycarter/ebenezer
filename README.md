@@ -1,26 +1,39 @@
-# Ebenezer: setup, all in the browser
+# Ebenezer — redesigned build
 
-## 1. Put it online (GitHub Pages)
-1. Unzip. On github.com create a public repository (public code; your journal is NOT stored in it).
-2. Add file > Upload files. Upload every file, then commit.
-3. Settings > Pages > Deploy from a branch > main > /(root). Your address appears there.
+A local-first personal growth application for 2027.
 
-## 2. Accounts and sync (Supabase)
-1. Create a project at supabase.com.
-2. SQL Editor: paste setup.sql and run it.
-3. Authentication > URL Configuration: set Site URL to your Pages address.
-4. Project Settings > API: copy the Project URL and anon/publishable key into config.js (edit on GitHub). Never use the service_role key.
-5. Open the app > Review > Create account.
+## Run it
 
-## 3. Install
-Android/desktop Chrome: menu > Install app. iPhone Safari: Share > Add to Home Screen.
+This is a static web app. You can open `index.html` directly for a quick visual check, but service-worker/offline installation works when served over HTTP.
 
-## Maintain
-Edit files on GitHub (press . for the web editor). After adding a new file, list it in sw.js.
+Recommended:
+1. Install Node.js (LTS).
+2. Open this folder in VS Code.
+3. Open Terminal → New Terminal.
+4. Run `npx serve .` (or use the VS Code Live Server extension).
+5. Open the localhost URL shown.
 
-## Know the limits
-- Entries are not end-to-end encrypted: whoever controls the Supabase project can read them. The Mastery "Open" button is not a password.
-- Sync keeps the newest version of each day. Editing the same day on two offline devices keeps only the later one.
-- Signing out leaves that account's copy in this browser. Do not use a shared device.
-- Free Supabase projects may pause when unused. Export a backup monthly.
-- Password reset is not built yet.
+No build step or `npm install` is required.
+
+## Included
+
+- Today dashboard with habit check-ins, journal, gratitude, body and study tracking.
+- Scripture reading plan, memory verse and prayer journal.
+- Private self-mastery check-in.
+- Habits, goals and task planning.
+- Progress review, journal history, JSON export and restore.
+- Local-first storage using localStorage.
+- PWA manifest and service worker.
+
+## Supabase (optional)
+
+This archive intentionally excludes `config.js` and does not contain project credentials. Local storage works without Supabase.
+
+To enable cloud sync, set `window.EBENEZER_CONFIG = { url: 'YOUR_PROJECT_URL', key: 'YOUR_ANON_OR_PUBLISHABLE_KEY' }` before `app.js` loads, for example in a private deployment-specific script. Use only the anon/publishable key, never a service-role key. The database schema is in `setup.sql`.
+
+## Important notes
+
+- Entries are not end-to-end encrypted. A Supabase project owner can access synced entries.
+- Local data belongs to the current browser profile. Export backups regularly.
+- Do not use a shared/public device for private journal entries.
+- The 2027 reading plan is date-indexed; dates before 1 January 2027 preview day 1.
