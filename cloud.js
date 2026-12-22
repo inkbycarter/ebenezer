@@ -25,6 +25,12 @@
     }
     return merged;
   };
+  const receive = cloud => {
+    const clean=localStorage.getItem('eb:dirty')==='0';
+    localStorage.setItem('eb:v2:local:records',JSON.stringify(clean?cloud:mergeRecords(records(),cloud)));
+    load();
+    if(!activeEdit) render();
+  };
   const push = async () => {
     if(!state.ready || !state.user || state.syncing) { state.queued=true; return; }
     state.syncing=true; state.queued=false; setStatus('Syncing…','busy');
@@ -32,7 +38,7 @@
       const payload=records();
       const {error}=await state.client.from('entries').upsert({user_id:state.user.id,key:'records',value:payload,t:Date.now()},{onConflict:'user_id,key'});
       if(error) throw error;
-      state.lastCloudAt=Date.now(); setStatus('Synced to cloud','online');
+      state.lastCloudAt=Date.now(); if(!state.queued) localStorage.setItem('eb:dirty','0'); setStatus('Synced to cloud','online');
     } catch(error) {
       console.error('Ebenezer cloud sync failed:',error);
       setStatus('Saved here · cloud sync paused','error');
@@ -46,6 +52,7 @@
     clearTimeout(state.timer); state.timer=setTimeout(push,delay);
   };
   window.save = function(...args) {
+    localStorage.setItem('eb:dirty','1'); if(state.syncing) state.queued=true;
     const result=originalSave.apply(this,args);
     schedulePush();
     return result;
@@ -70,11 +77,8 @@
       state.user=session.user;
       const {data:row,error:readError}=await state.client.from('entries').select('value,t').eq('user_id',state.user.id).eq('key','records').maybeSingle();
       if(readError) throw readError;
-      const local=records();
-      if(row?.value && typeof row.value==='object') {
-        const merged=mergeRecords(local,row.value);
-        localStorage.setItem('eb:v2:local:records',JSON.stringify(merged));
-        if(typeof window.render==='function') window.render();
+            if(row?.value && typeof row.value==='object') {
+        receive(row.value);
         state.ready=true;
         setStatus('Connected · syncing changes','online');
         schedulePush(300);
@@ -87,9 +91,7 @@
       state.client.channel('ebenezer-records-'+state.user.id)
         .on('postgres_changes',{event:'*',schema:'public',table:'entries',filter:`user_id=eq.${state.user.id}`},payload=>{
           if(payload.new?.key!=='records' || !payload.new?.value || Date.now()-state.lastCloudAt<1800) return;
-          const merged=mergeRecords(records(),payload.new.value);
-          localStorage.setItem('eb:v2:local:records',JSON.stringify(merged));
-          if(typeof window.render==='function') window.render();
+          receive(payload.new.value);
           setStatus('Cloud changes received','online');
         }).subscribe();
       window.EbenezerCloud={client:state.client,userId:state.user.id,syncNow:push};
@@ -99,5 +101,6 @@
       setStatus(message.toLowerCase().includes('anonymous')?'Enable Anonymous Sign-Ins in Supabase':'Saved here · cloud connection needs attention','error');
     }
   }
+  window.addEventListener('online',()=>{ if(!state.ready) start(); else schedulePush(); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true}); else start();
 })();

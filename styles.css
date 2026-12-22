@@ -265,3 +265,11 @@ body{background:radial-gradient(ellipse at 85% 0%,rgba(218,225,208,.28),transpar
 :root[data-theme="dark"] .progress-fill{background:linear-gradient(90deg,#647e62,#879b7a)}
 :root[data-theme="dark"] .data-reset-card{border-color:#58403a}
 @media(max-width:700px){.side-nav{display:none}}
+
+/* 2.4 */
+@media(min-width:701px){.sidebar{height:100dvh;overflow:hidden}.brand{padding-bottom:20px}.side-nav{flex:1 1 0;min-height:0;overflow-y:auto}.sidebar-bottom{flex:none;margin-top:10px}}
+@media(max-height:760px){.verse-card{display:none}}
+.mobile-nav{justify-content:flex-start}
+.trend{display:grid;grid-template-columns:110px 1fr 70px 70px;gap:10px;align-items:center;padding:10px 0;font-size:12px}
+.trend-bars{display:flex;align-items:flex-end;gap:3px;height:34px}.trend-bars i{flex:1;background:var(--line);border-radius:3px}.trend-bars i.on{background:var(--green)}
+@media(max-width:520px){.trend{grid-template-columns:90px 1fr 60px}.trend small{display:none}}
