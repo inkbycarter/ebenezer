@@ -25,3 +25,15 @@
 ## Important storage note
 
 This release stores records locally in the browser. It does not synchronise across devices. Export a JSON backup before clearing browser data or moving to another browser profile.
+
+
+## v2.2 refinement checks
+
+- [x] Page title and visible brand updated to Ebenezer / Samuel wording.
+- [x] Desktop sidebar navigation grouped into collapsible sections.
+- [x] 1 Samuel 7:12 sidebar reminder preserved.
+- [x] Forest Dark palette overridden with deeper, muted forest surfaces and warmer text.
+- [x] Capture-phase Cancel handling added.
+- [x] Settings reset actions added for Bible progress and all local test progress.
+- [ ] Full browser interaction testing remains required.
+- [ ] Supabase sync remains unimplemented pending a safe identity and RLS design.

@@ -57,3 +57,16 @@ $$;
 drop trigger if exists ebenezer_auth_user_profile on auth.users;
 create trigger ebenezer_auth_user_profile after insert on auth.users
 for each row execute procedure public.ebenezer_create_profile();
+
+-- Realtime notifications for changes to a user's records (optional but used by v2.3).
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'entries'
+  ) then
+    alter publication supabase_realtime add table public.entries;
+  end if;
+end $$;

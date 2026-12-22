@@ -81,3 +81,25 @@ Use **Settings → Export all data** to download a JSON backup. Restore merges r
 ## Existing data
 
 The app attempts a one-time migration from the legacy `eb:local` key when the new local record store is empty. Export a backup before changing browser profiles or clearing site data.
+
+
+## v2.2 interface refinement
+
+- Application branding now uses **Ebenezer** and the Samuel reminder, “Thus far the Lord has helped us” (1 Samuel 7:12), instead of the previous “Becoming…” headline.
+- Desktop navigation is grouped into collapsible sections.
+- Forest Dark now uses deeper forest/moss surfaces, muted sage accents and warmer text instead of bright green and stark white cards.
+- Form cancellation is handled at the capture stage so feature-level click handlers cannot swallow the action.
+- Settings includes separate reset controls for Bible reading progress and all local test progress. Both preserve profile/preferences and affect only this browser's local data.
+
+Supabase remains intentionally unconnected in this build. The supplied `config.js` contains the project URL and publishable key, but the current SQL policies require an authenticated `auth.uid()`. A safe cloud-sync implementation needs a clear per-user identity and matching access policy; the configuration file alone cannot enable sync.
+
+
+## Supabase cloud synchronisation (v2.3)
+
+Ebenezer remains local-first: every change is saved to browser storage immediately, then synchronised to the existing `public.entries` table. The browser uses the `window.CONFIG` values in `config.js` and the Supabase JavaScript v2 CDN client. It creates/reuses a Supabase **anonymous-auth** session; no email/password screen is shown. The existing `entries` RLS policy for the `authenticated` role applies to anonymous-auth users as well, and records are scoped to the generated `auth.uid()`.
+
+Before deploying, open Supabase Dashboard → Authentication → Sign In / Providers and enable **Anonymous Sign-Ins**. Keep the existing `entries` RLS policies enabled. The updated `setup.sql` also adds `entries` to the Supabase Realtime publication (if it is not already present), so changes can be signalled to the active browser session. Do not put a `service_role` key in `config.js`; the publishable/anon key is intended for browser use. `config.js` is included alongside `index.html` and should be deployed to the same origin.
+
+Each browser profile gets its own anonymous identity. This provides private per-installation cloud backup and realtime updates for that identity, but it does not automatically link two different browsers/devices to the same person. Cross-device identity linking would require an account/recovery mechanism. If anonymous sign-in is disabled, the app continues to save locally and shows a cloud connection warning.
+
+The first connection merges local collection records with the cloud snapshot by record ID, with local versions taking precedence for matching IDs, then uploads the merged snapshot. Subsequent saves are debounced and upsert the complete record collection. Avoid using multiple devices to edit the same record simultaneously; this initial sync layer is not a full field-level conflict-resolution engine.

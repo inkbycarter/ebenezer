@@ -348,3 +348,53 @@ pillarDashboard=function(p){const html=basePillarDashboard(p);if(p!=='Spirituali
 const baseAcademicOverview=academicOverview;
 academicOverview=function(){const html=baseAcademicOverview(),ass=all('assessments').filter(x=>x.maximum&&x.score),avg=ass.length?ass.reduce((a,x)=>a+(safeNum(x.score)/safeNum(x.maximum)*100),0)/ass.length:0;return html.replace('<h3>Upcoming assessments</h3>',`<div class="metric-grid"><div class="metric"><strong>${ass.length?avg.toFixed(1)+'%':'—'}</strong><span>Average recorded assessment score</span></div><div class="metric"><strong>${ass.length}</strong><span>Assessments with recorded scores</span></div></div><h3>Upcoming assessments</h3>`);};
 
+
+
+/* Ebenezer 2.2 refinement: grouped navigation, Samuel reminder, reset controls and reliable cancel. */
+const EB_NAV_GROUPS = [
+ {id:'overview',label:'OVERVIEW',items:[['Today','⌂'],['Plan','▦'],['Goals','◎'],['Reviews','⌁']]},
+ {id:'spiritual',label:'SPIRITUAL GROWTH',items:[['Spirituality','✧']]},
+ {id:'mastery',label:'SELF-MASTERY',items:[['Self-mastery','◇']]},
+ {id:'academic',label:'ACADEMICS',items:[['Academics','▤']]},
+ {id:'physical',label:'PHYSICAL GROWTH',items:[['Physical Growth','↗']]},
+ {id:'personal',label:'PERSONAL DEVELOPMENT',items:[['Personal Development','⌘']]},
+ {id:'life',label:'LIFE MANAGEMENT',items:[['Life Management','▦']]},
+ {id:'settings',label:'PREFERENCES',items:[['Settings','⚙']]}
+];
+const ebNavOpen = (()=>{try{return JSON.parse(localStorage.getItem('eb:nav:open')||'{}')}catch{return {}}})();
+function renderGroupedNavigation(){
+ const nav=$('#nav'); if(!nav)return;
+ nav.innerHTML=EB_NAV_GROUPS.map(group=>{
+  const open=ebNavOpen[group.id]!==false || group.items.some(([name])=>name===tab);
+  return `<section class="nav-group ${open?'is-open':''}" data-nav-group="${group.id}"><button class="nav-group-toggle" type="button" data-nav-toggle="${group.id}" aria-expanded="${open}"><span>${group.label}</span><span class="nav-chevron" aria-hidden="true">${open?'−':'+'}</span></button><div class="nav-group-items" ${open?'':'hidden'}>${group.items.map(([name,ic])=>`<button class="nav-button ${tab===name?'active':''}" data-tab="${name}"><span class="nav-icon">${ic}</span><span>${name}</span></button>`).join('')}</div></section>`;
+ }).join('');
+}
+const ebRenderBeforeGrouped=render;
+render=function(){
+ ebRenderBeforeGrouped();
+ renderGroupedNavigation();
+ const mobile=$('#mobile-nav');
+ if(mobile)mobile.innerHTML=[['Today','⌂'],['Spirituality','✧'],['Self-mastery','◇'],['Academics','▤'],['Plan','▦'],['Settings','⚙']].map(([n,ic])=>`<button class="nav-button ${tab===n?'active':''}" data-tab="${n}"><span class="nav-icon">${ic}</span><span>${n}</span></button>`).join('');
+};
+
+// Keep the Samuel verse visible in the sidebar, independently of navigation state.
+const ebDashboardBeforeSamuel=dashboardEnhanced;
+dashboardEnhanced=function(){return ebDashboardBeforeSamuel().replace('<h2>Become, with intention.</h2>','<h2>Thus far, the Lord has helped us.</h2>').replace('<p>Small faithful steps. Honest reflection. Grace for the process.</p>','<p>Remember the help that has brought you this far.</p>');};
+
+// Forest Dark: deeper greens, warmer text, and no stark white cards or surfaces.
+const ebSettingsBeforeReset=settingsView;
+settingsView=function(){
+ let html=ebSettingsBeforeReset();
+ const reset=`<section class="content-card data-reset-card"><h2>Test data & reset</h2><p class="sub">Clear temporary progress while keeping your profile, preferences and appearance settings.</p><div class="form-actions"><button class="btn secondary" type="button" data-reset-bible>Reset Bible reading progress</button><button class="btn danger" type="button" data-reset-progress>Reset all test progress</button></div><p class="sub">These actions affect this browser's local Ebenezer data only. They do not delete anything from Supabase.</p></section>`;
+ return html.replace('</section>`;', '</section>`;') + reset;
+};
+
+// Capture cancellation before any feature-specific delegated handlers can consume the click.
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b)return;
+ if(b.dataset.navToggle){e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.navToggle;ebNavOpen[id]=ebNavOpen[id]===false?true:false;localStorage.setItem('eb:nav:open',JSON.stringify(ebNavOpen));renderGroupedNavigation();return;}
+ if(b.hasAttribute('data-cancel')){e.preventDefault();e.stopImmediatePropagation();activeEdit=null;render();return;}
+ if(b.hasAttribute('data-reset-bible')){e.preventDefault();e.stopImmediatePropagation();if(!confirm('Reset all Bible reading completion records and pause history for this browser?'))return;db.bibleLogs=[];db.biblePauseRanges=[];db.biblePlanPaused=false;save();render();toast('Bible reading progress reset');return;}
+ if(b.hasAttribute('data-reset-progress')){e.preventDefault();e.stopImmediatePropagation();if(!confirm('Clear all test progress from this browser? Your profile and preferences will be kept. Export a backup first if you may need these records.'))return;const keep={profile:all('profile'),preferences:db.preferences||{},};db={profile:keep.profile,preferences:keep.preferences};save();activeEdit=null;render();toast('Test progress cleared');return;}
+},true);
+
