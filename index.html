@@ -9,13 +9,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2.0">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="Ebenezer home">
-        <span class="brand-mark">e.</span>
+        <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-copy"><strong>ebenezer</strong><small>YOUR YEAR, WITH INTENTION</small></span>
       </a>
       <div class="side-label">WORKSPACE</div>
@@ -31,11 +31,11 @@
     </aside>
     <main class="main-area">
       <header class="topbar">
-        <div class="mobile-brand"><span class="brand-mark">e.</span><strong>ebenezer</strong></div>
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true"></span><strong>ebenezer</strong></div>
         <div class="topbar-date" id="top-date"></div>
         <div class="topbar-actions">
           <button class="icon-button" id="today-button" type="button" title="Go to today" aria-label="Go to today">⌂</button>
-          <div class="avatar">E</div>
+          <div class="avatar" aria-label="Ebenezer">✧</div>
         </div>
       </header>
       <div id="app" class="page-content" aria-live="polite">
@@ -46,6 +46,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2.0" defer></script>
 </body>
 </html>

@@ -1,39 +1,25 @@
-# Ebenezer — redesigned build
+# Ebenezer v2.0
 
-A local-first personal growth application for 2027.
+A responsive, local-first personal growth and life management application.
 
-## Run it
+## Run
+Serve this directory over HTTP (for example `npx serve .`) and open the local URL. No build step is required.
 
-This is a static web app. You can open `index.html` directly for a quick visual check, but service-worker/offline installation works when served over HTTP.
+## Supabase
+The existing configuration contract is preserved. Provide `window.EBENEZER_CONFIG = { url, key }` before `app.js` loads, using a Supabase anon/publishable key only. Never use a service-role key in browser code. The app also recognises the legacy `window.CONFIG` name. The archive intentionally does not include project credentials or overwrite a user-owned `config.js`.
 
-Recommended:
-1. Install Node.js (LTS).
-2. Open this folder in VS Code.
-3. Open Terminal → New Terminal.
-4. Run `npx serve .` (or use the VS Code Live Server extension).
-5. Open the localhost URL shown.
+Run `setup.sql` in the Supabase SQL editor. The migration retains the existing `entries` table and adds a user-owned `profiles` table and policies. All user data must be protected by RLS.
 
-No build step or `npm install` is required.
+## Included workspaces
+- Today overview with actual recorded data
+- Spirituality: annual whole-Bible reading plan, devotion, prayer journal, prayer requests, memory verses
+- Self-mastery: habits, accountability, discipline and commitments
+- Academics: profile, courses, syllabus topics, study sessions, revision cards and assessments
+- Physical Growth: workouts, progressive challenges, challenge logs, runs, sleep and wellbeing
+- Personal Development: books, reading sessions, skills, projects and intellectual journal
+- Life Management: tasks, calendar events, daily/weekly planning, transactions and budgets
+- Shared goals, review history, JSON backup/restore, theme preference
+- Responsive navigation and PWA shell
 
-## Included
-
-- Today dashboard with habit check-ins, journal, gratitude, body and study tracking.
-- Scripture reading plan, memory verse and prayer journal.
-- Private self-mastery check-in.
-- Habits, goals and task planning.
-- Progress review, journal history, JSON export and restore.
-- Local-first storage using localStorage.
-- PWA manifest and service worker.
-
-## Supabase (optional)
-
-This archive intentionally excludes `config.js` and does not contain project credentials. Local storage works without Supabase.
-
-To enable cloud sync, set `window.EBENEZER_CONFIG = { url: 'YOUR_PROJECT_URL', key: 'YOUR_ANON_OR_PUBLISHABLE_KEY' }` before `app.js` loads, for example in a private deployment-specific script. Use only the anon/publishable key, never a service-role key. The database schema is in `setup.sql`.
-
-## Important notes
-
-- Entries are not end-to-end encrypted. A Supabase project owner can access synced entries.
-- Local data belongs to the current browser profile. Export backups regularly.
-- Do not use a shared/public device for private journal entries.
-- The 2027 reading plan is date-indexed; dates before 1 January 2027 preview day 1.
+## Data and limitations
+Local mode stores data in the current browser profile. Supabase mode syncs the feature collections through the existing RLS-protected `entries` table. Account authentication requires a configured Supabase project. The app does not provide GPS tracking, automatic sleep detection, bank connectivity, or end-to-end encryption. Bible reading references are generated from the 66-book, 1,189-chapter canon; no copyrighted Bible translation text is fabricated or bundled.

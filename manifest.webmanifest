@@ -1,12 +1,12 @@
 {
-  "name": "Ebenezer \u2014 Personal Growth",
+  "name": "Ebenezer \u2014 Personal Growth & Life Management",
   "short_name": "Ebenezer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8f5",
-  "theme_color": "#f7f8f5",
-  "description": "A thoughtful space for faith, discipline, learning and intentional growth.",
+  "background_color": "#f6f6f1",
+  "theme_color": "#285b45",
+  "description": "A thoughtful personal command centre for faith, discipline, learning and intentional growth.",
   "icons": [
     {
       "src": "icon-192.png",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "version": "2.0.0"
 }
