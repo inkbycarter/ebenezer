@@ -36,3 +36,15 @@
   },true);
   render();lock();
 })();
+
+/* Desktop navigation: sidebar you can close, or a bottom bar. */
+(() => {
+  const apply=()=>{document.body.classList.toggle('nav-bottom',localStorage.getItem('eb:layout')==='bottom');document.body.classList.toggle('nav-closed',localStorage.getItem('eb:sidebar')==='closed');};
+  document.querySelector('.topbar').insertAdjacentHTML('afterbegin','<button type="button" class="icon-button" id="side-toggle" aria-label="Show or hide the sidebar" title="Show or hide the sidebar">☰</button>');
+  document.getElementById('side-toggle').onclick=()=>{localStorage.setItem('eb:sidebar',document.body.classList.contains('nav-closed')?'open':'closed');apply();};
+  const base=window.render;
+  window.render=()=>{base();if(tab!=='Settings')return;const bottom=localStorage.getItem('eb:layout')==='bottom';
+    document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card layout-card"><h2>Navigation on a computer</h2><label>Menu position<select id="nav-layout"><option value="side">Sidebar</option><option value="bottom" ${bottom?'selected':''}>Bottom bar</option></select></label></section>`);};
+  document.addEventListener('change',e=>{if(e.target.id!=='nav-layout')return;localStorage.setItem('eb:layout',e.target.value);apply();},true);
+  apply();render();
+})();
