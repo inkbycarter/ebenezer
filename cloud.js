@@ -44,7 +44,7 @@
   window.render=()=>{baseRender();show();if(tab!=='Settings')return;
     const body=user?`<p class="sub">Signed in as ${esc(user.email)}.</p><p class="sub">Last synced: ${lastSync||'not yet'}${lastError?' · Error: '+esc(lastError):''}</p><div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out">Sign out</button></div>`
     :`<form id="auth-form" class="record-form"><div class="form-grid"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password (8 characters or more)<input name="password" type="password" minlength="8" autocomplete="current-password" required></label></div><div class="form-actions"><button class="btn" value="in">Sign in</button><button class="btn secondary" value="up">Create account</button><button class="btn secondary" type="button" data-auth="reset">Forgot password</button></div></form>`;
-    document.getElementById('app').insertAdjacentHTML('afterbegin',`<section class="content-card"><h2>Account and sync</h2>${client?body:'<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);};
+    (document.querySelector('#app .page-heading'))?.insertAdjacentHTML('afterend',`<section class="content-card"><h2>Account and sync</h2>${client?body:'<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);};
   const signedIn=u=>{
     const owner=localStorage.getItem('eb:sync:owner');
     if(owner&&owner!==u.id){db={};meta={};localStorage.setItem(RK,'{}');localStorage.removeItem(MK);}

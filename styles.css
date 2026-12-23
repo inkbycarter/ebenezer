@@ -302,3 +302,11 @@ input[data-journal-search]:focus{outline:2px solid var(--green);outline-offset:2
 .bubble.full{background:#4fae74;border-color:#4fae74;box-shadow:0 0 8px #4fae7499}
 .bubble.half{background:#d9a441;border-color:#d9a441}
 .bubble.picked{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 5.3 */
+.today-chip{display:none}
+#app .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+:root:is([data-theme="dark"],[data-theme="cool"]) .verse-card, :root:is([data-theme="dark"],[data-theme="cool"]) .verse-card :is(p,small,span){color:var(--ink)!important}
+.mobile-nav button{min-width:78px;flex:none}
+.mobile-nav button span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;text-align:center}
+:root:is([data-theme="dark"],[data-theme="cool"]) :is(.nav-button,.mobile-nav button){color:var(--muted);opacity:1}
