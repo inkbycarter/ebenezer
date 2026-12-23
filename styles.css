@@ -332,10 +332,11 @@ body.locked>*:not(#lock){visibility:hidden}
 }
 .more-sheet button{width:100%;min-height:52px}
 /* 6.1 reminder time and forest green */
-:root[data-theme="dark"]{--bg:#0f2a1b;--surface:#173d27;--surface-2:#1f4d32;--ink:#eef5ec;--muted:#b4ccb9;--line:#2f6343;--green:#a8d5b0;--green-2:#2b6341;--gold:#d0b270}
-:root[data-theme="dark"] body{background:var(--bg)}
-:root[data-theme="dark"] :is(.sidebar,.topbar,.mobile-nav,.content-card,.stat-card,.hero,.verse-card,.more-sheet){background:var(--surface);border-color:var(--line);color:var(--ink)}
-:root[data-theme="dark"] :is(.nav-button.active,.btn){background:var(--green-2);color:var(--ink)}
 #app label:has(>#reminder-time){display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:16px 0}
 #app #reminder-time{width:180px;max-width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;font:600 20px/1.2 inherit;font-family:inherit;letter-spacing:1px}
 #app #reminder-time:focus{outline:2px solid var(--green);outline-offset:2px}
+/* 6.2 text boxes that are not inside a record form */
+#app label:has(>#pin-new),#app label:has(>#plan-year),#app label:has(>#reading-date){display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#app :is(#pin-new,#plan-year,#reading-date){width:100%;max-width:280px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);font-size:16px}
+#app #pin-new{letter-spacing:6px;font-size:20px}
+#app :is(#pin-new,#plan-year,#reading-date):focus{outline:2px solid var(--green);outline-offset:2px}
