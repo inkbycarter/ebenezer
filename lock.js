@@ -1,0 +1,38 @@
+/* Device PIN lock (never synced) and phone navigation. */
+(() => {
+  const KEY='eb:pin';
+  const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+  const digest=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  function lock(){
+    if(!saved()||document.getElementById('lock'))return;
+    document.body.insertAdjacentHTML('beforeend','<div id="lock"><form><h2>Ebenezer is locked</h2><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn">Unlock</button><p id="lock-msg" role="alert"></p><button type="button" class="link" data-forgot>Forgot PIN</button></form></div>');
+    document.body.classList.add('locked');
+    const el=document.getElementById('lock'),input=el.querySelector('input');input.focus();
+    el.querySelector('form').onsubmit=async e=>{e.preventDefault();const p=saved();if(await digest(p.salt+input.value)===p.hash){el.remove();document.body.classList.remove('locked');}else{input.value='';el.querySelector('#lock-msg').textContent='Wrong PIN';}};
+    el.querySelector('[data-forgot]').onclick=()=>{if(!confirm('This erases Ebenezer data on THIS device and signs you out. Anything not synced or backed up is lost. Continue?'))return;Object.keys(localStorage).filter(k=>/^(eb:|ebenezer|sb-)/i.test(k)).forEach(k=>localStorage.removeItem(k));location.reload();};
+  }
+  let left=0;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>60000)lock();});
+  const main=['Today','Spirituality','Self-mastery','Physical Growth'];let more=false;
+  const base=window.render;
+  window.render=()=>{base();
+    const nav=document.getElementById('mobile-nav'),btns=[...nav.querySelectorAll('[data-place]')],rest=btns.filter(b=>!main.includes(b.dataset.place));
+    const sheet=document.createElement('div');sheet.className='more-sheet';sheet.hidden=!more;rest.forEach(b=>sheet.appendChild(b));
+    nav.insertAdjacentHTML('beforeend',`<button class="nav-button ${rest.some(b=>b.classList.contains('active'))?'active':''}" data-more><span class="nav-icon">⋯</span><span>More</span></button>`);nav.appendChild(sheet);
+    document.querySelector('#app .subnav .active')?.scrollIntoView?.({block:'nearest',inline:'center'});
+    if(tab==='Settings')document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card"><h2>PIN lock</h2><p class="sub">For this device only. It locks on opening and after a minute away. It stops casual snooping, not a determined person.</p><label>${saved()?'Current or new PIN':'New PIN'} (4 to 8 digits)<input type="password" id="pin-new" inputmode="numeric" maxlength="8"></label><div class="form-actions"><button class="btn" data-pin="set">${saved()?'Change PIN':'Turn on'}</button>${saved()?'<button class="btn secondary" data-pin="off">Turn off (enter PIN)</button>':''}</div></section>`);
+  };
+  addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-more')){more=!more;document.querySelector('.more-sheet').hidden=!more;return;}
+    if(b.dataset.place&&more){more=false;document.querySelector('.more-sheet').hidden=true;}
+    
+    if(!b.dataset.pin)return;
+    const v=document.getElementById('pin-new').value,p=saved();
+    if(!/^\d{4,8}$/.test(v)){toast('Enter 4 to 8 digits');return;}
+    if(b.dataset.pin==='off'){if(await digest(p.salt+v)!==p.hash){toast('Wrong PIN');return;}localStorage.removeItem(KEY);toast('PIN lock off');}
+    else{const salt=crypto.randomUUID();localStorage.setItem(KEY,JSON.stringify({salt,hash:await digest(salt+v)}));toast('PIN lock on');}
+    render();
+  },true);
+  render();lock();
+})();

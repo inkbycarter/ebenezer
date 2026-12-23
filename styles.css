@@ -310,3 +310,24 @@ input[data-journal-search]:focus{outline:2px solid var(--green);outline-offset:2
 .mobile-nav button{min-width:78px;flex:none}
 .mobile-nav button span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;text-align:center}
 :root:is([data-theme="dark"],[data-theme="cool"]) :is(.nav-button,.mobile-nav button){color:var(--muted);opacity:1}
+/* 6.0 lock and phone layout */
+#lock{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;padding:24px}
+#lock form{display:grid;gap:12px;width:min(280px,100%);text-align:center}
+#lock input{font-size:24px;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#lock .link{background:none;border:0;color:var(--muted);text-decoration:underline}
+body.locked>*:not(#lock){visibility:hidden}
+.more-sheet[hidden]{display:none}
+.more-sheet{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 40px #0007}
+@media(min-width:701px){.more-sheet{display:none}}
+@media(max-width:700px){
+ .mobile-nav{overflow:visible!important;justify-content:space-around;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+ .mobile-nav>button{flex:1 1 0;min-width:0}
+ input,select,textarea{font-size:16px!important}
+ #app .btn{min-height:44px}
+ #app .subnav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#app .subnav button{flex:none}
+ #app .form-grid{grid-template-columns:1fr}
+ #app .content-card{padding:18px}
+ #app{padding-bottom:110px}
+ .bubbles{grid-template-columns:repeat(7,1fr);gap:8px;max-height:360px;overflow-y:auto;padding:4px}
+}
+.more-sheet button{width:100%;min-height:52px}
