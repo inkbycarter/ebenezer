@@ -294,5 +294,3 @@ input[data-journal-search]:focus{outline:2px solid var(--green);outline-offset:2
 #app .record{gap:12px;flex-wrap:wrap}
 :root:is([data-theme="dark"],[data-theme="cool"]) :is(.record-form,.record,.empty,.reading-box,.metric,.budget-line,.pillar-tile,.book-card,.goal-card,.calendar-cell,.habit-item){background:var(--surface-2)!important;border-color:var(--line)!important;color:var(--ink)}
 .verse-link{color:var(--green);font-weight:600}
-
-.ladder-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
