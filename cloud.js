@@ -3,7 +3,7 @@
   'use strict';
   const RK='eb:v2:local:records', MK='eb:sync:meta', SKIP=['activeTimer','reminderLog'];
   const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return {}}};
-  let client=null,user=null,meta=read(MK),timer=null,busy=false,again=false,status='Saved on this device · sign in to sync';
+  let lastSync='',lastError='',client=null,user=null,meta=read(MK),timer=null,busy=false,again=false,status='Saved on this device · sign in to sync';
   const show=(msg=status)=>{status=msg;const el=document.getElementById('save-status');if(el)el.textContent=msg;};
   const hash=v=>{const s=JSON.stringify(v);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return s.length+':'+h;};
   const collect=()=>{const out=new Map();for(const [k,v] of Object.entries(db)){if(SKIP.includes(k))continue;
@@ -31,9 +31,9 @@
       for(let i=0;i<pending.length;i+=200){const part=pending.slice(i,i+200);
         const {error}=await client.from('entries').upsert(part.map(x=>({user_id:user.id,key:x.key,value:{d:values.get(x.key)??null},t:x.t})),{onConflict:'user_id,key'});if(error)throw error;
         part.forEach(x=>{if(meta[x.key]?.t===x.t)delete meta[x.key].p;});}
-      localStorage.setItem(MK,JSON.stringify(meta)); show('Synced to cloud');
-      if(changed&&!activeEdit&&!document.activeElement?.matches('input,textarea,select'))render();
-    }catch(e){console.error('Sync failed',e);show('Saved here · cloud sync paused');}
+      localStorage.setItem(MK,JSON.stringify(meta)); lastSync=new Date().toLocaleTimeString();lastError='';show('Synced to cloud');
+      if((changed||tab==='Settings')&&!activeEdit&&!document.activeElement?.matches('input,textarea,select'))render();
+    }catch(e){console.error('Sync failed',e);lastError=e.message||String(e);show('Saved here · cloud sync paused');}
     finally{busy=false;if(again){again=false;soon();}}
   }
   const soon=()=>{clearTimeout(timer);timer=setTimeout(sync,900);};
@@ -42,7 +42,7 @@
   // Account card in Settings
   const baseRender=window.render;
   window.render=()=>{baseRender();show();if(tab!=='Settings')return;
-    const body=user?`<p class="sub">Signed in as ${esc(user.email)}.</p><div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out">Sign out</button></div>`
+    const body=user?`<p class="sub">Signed in as ${esc(user.email)}.</p><p class="sub">Last synced: ${lastSync||'not yet'}${lastError?' · Error: '+esc(lastError):''}</p><div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out">Sign out</button></div>`
     :`<form id="auth-form" class="record-form"><div class="form-grid"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password (8 characters or more)<input name="password" type="password" minlength="8" autocomplete="current-password" required></label></div><div class="form-actions"><button class="btn" value="in">Sign in</button><button class="btn secondary" value="up">Create account</button><button class="btn secondary" type="button" data-auth="reset">Forgot password</button></div></form>`;
     document.getElementById('app').insertAdjacentHTML('afterbegin',`<section class="content-card"><h2>Account and sync</h2>${client?body:'<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);};
   const signedIn=u=>{
@@ -66,7 +66,7 @@
     const {data:{session}}=await client.auth.getSession();
     if(session?.user?.is_anonymous)await client.auth.signOut();
     if(session?.user&&!session.user.is_anonymous)signedIn(session.user);else render();
-    addEventListener('online',soon);document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon();});
+    addEventListener('online',soon);setInterval(()=>{if(!document.hidden)soon();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon();});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

@@ -363,7 +363,7 @@ document.addEventListener('click',e=>{
 function trendCard(){
  const days=Array.from({length:14},(_,i)=>{const x=new Date(today()+'T12:00:00');x.setDate(x.getDate()-13+i);return dateISO(x)});
  const sum=(k,d,f)=>all(k).filter(x=>x.date===d).reduce((a,x)=>a+f(x),0);
- return `<section class="content-card"><h2>Last 14 days</h2>${[['Bible readings','bibleLogs',x=>x.done?1:0,''],['Habit check-offs','habitLogs',x=>x.done?1:0,''],['Study','study',x=>x.status==='Planned'||x.status==='Cancelled'?0:safeNum(x.minutes),' min'],['Running','runs',x=>safeNum(x.distance),' km']].map(([n,k,f,u])=>{const v=days.map(d=>sum(k,d,f)),m=Math.max(1,...v),t=v.reduce((a,b)=>a+b,0);return `<div class="trend"><span>${n}</span><div class="trend-bars">${v.map((q,i)=>`<i class="${q?'on':''}" style="height:${q?Math.max(15,q/m*100):8}%" title="${fmtDate(days[i])}: ${+q.toFixed(1)}${u}"></i>`).join('')}</div><strong>${+t.toFixed(1)}${u}</strong><small>${v.filter(Boolean).length}/14 days</small></div>`}).join('')}</section>`;
+ return `<section class="content-card"><h2>Last 14 days</h2>${[['Bible readings','bibleLogs',x=>x.done?1:0,''],['Push-ups and sit-ups','ladder',x=>safeNum(x.reps),' each'],['Days stood firm','struggles',x=>x.outcome&&x.outcome!=='Fell'?1:0,''],['Study','study',x=>x.status==='Planned'||x.status==='Cancelled'?0:safeNum(x.minutes),' min'],['Running','runs',x=>safeNum(x.distance),' km']].map(([n,k,f,u])=>{const v=days.map(d=>sum(k,d,f)),m=Math.max(1,...v),t=v.reduce((a,b)=>a+b,0);return `<div class="trend"><span>${n}</span><div class="trend-bars">${v.map((q,i)=>`<i class="${q?'on':''}" style="height:${q?Math.max(15,q/m*100):8}%" title="${fmtDate(days[i])}: ${+q.toFixed(1)}${u}"></i>`).join('')}</div><strong>${+t.toFixed(1)}${u}</strong><small>${v.filter(Boolean).length}/14 days</small></div>`}).join('')}</section>`;
 }
 const reviewBeforeTrend=reviewViewEnhanced;
 reviewViewEnhanced=function(){return reviewBeforeTrend()+trendCard()};
@@ -409,12 +409,17 @@ labels.struggles='Daily check-ins';
 function struggleView(){const a=all('struggles'),stood=new Set(a.filter(x=>x.outcome&&x.outcome!=='Fell').map(x=>x.date)).size;return `<div class="grid grid-3"><div class="stat-card"><span>Days recorded</span><strong class="stat-value">${new Set(a.map(x=>x.date)).size}</strong></div><div class="stat-card"><span>Days you stood</span><strong class="stat-value">${stood}</strong></div></div>`+workspace('SELF-MASTERY','Daily struggle log','An honest record. A fall is one day to write down, not the end of the story.','struggles');}
 // Ladder: day N of 2027 means N push-ups and N sit-ups
 function ladderDay(){return Math.min(365,Math.max(0,daysBetween('2027-01-01',today())+1))}
-function ladderCard(){const n=ladderDay(),log=all('ladder'),done=log.some(x=>x.date===today());return `<section class="content-card"><h2>${n?`Day ${n}: ${n} push-up${n>1?'s':''} and ${n} sit-up${n>1?'s':''}`:'Ladder starts 1 January 2027'}</h2><p class="sub">${log.length} day(s) completed.</p>${n?`<button class="btn ${done?'secondary':''}" data-ladder>${done?'✓ Done today · Undo':'Done today'}</button>`:''}</section>`;}
+function ladderCard(){const n=ladderDay(),log=all('ladder'),done=log.some(x=>x.date===today()),show=n||1,reps=log.reduce((a,x)=>a+safeNum(x.reps),0);return `<section class="content-card"><h2>${n?'Day '+n:'Day 1 preview'}: ${show} push-up${show>1?'s':''} and ${show} sit-up${show>1?'s':''}</h2><p class="sub">${n?'':'Starts 1 January 2027. '}${log.length} day(s) done · ${reps} push-ups and ${reps} sit-ups in total.</p>${n?`<button class="btn ${done?'secondary':''}" data-ladder="${today()}">${done?'✓ Done today · Undo':'Done today'}</button>`:''}</section>`;}
+function ladderHistory(){const n=ladderDay(),log=all('ladder');let rows='';for(let d=n;d>Math.max(0,n-14);d--){const x=new Date('2027-01-01T12:00:00');x.setDate(d);const date=dateISO(x),done=log.some(l=>l.date===date);rows+=`<div class="ladder-row"><span>Day ${d} · ${fmtDate(date)} · ${d} each</span><button class="btn ${done?'':'secondary'}" data-ladder="${date}">${done?'✓ Done':'Mark done'}</button></div>`;}return `<section class="content-card"><h2>Tracker</h2>${rows||'<p class="sub">Your days will appear here from 1 January, with the last 14 ready to tick.</p>'}</section>`;}
 const viewBeforeV4=pillarView;
-pillarView=function(p){if(p==='Self-mastery')return struggleView();if(p==='Physical Growth'&&sub==='challenges')return title('PHYSICAL GROWTH','Intention challenge: push-ups and sit-ups','One more of each, every day of 2027.')+ladderCard();return viewBeforeV4(p);};
+pillarView=function(p){if(p==='Self-mastery')return struggleView();if(p==='Physical Growth'&&sub==='challenges')return title('PHYSICAL GROWTH','Intention challenge: push-ups and sit-ups','One more of each, every day of 2027.')+ladderCard()+ladderHistory();return viewBeforeV4(p);};
 modules['Self-mastery'].push(['Daily struggle log','struggles']);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-ladder')){const d=today(),a=all('ladder');db.ladder=a.some(x=>x.date===d)?a.filter(x=>x.date!==d):[{id:uid(),date:d,reps:ladderDay()},...a];save();render();}
+ if(b.hasAttribute('data-ladder')){const d=b.dataset.ladder,a=all('ladder');db.ladder=a.some(x=>x.date===d)?a.filter(x=>x.date!==d):[{id:'day-'+d,date:d,reps:daysBetween('2027-01-01',d)+1},...a];save();render();}
  if(b.dataset.verseSave){const r=b.dataset.verseSave,old=all('verses').find(x=>x.reference===r),text=old?.text||'';if(old)update('verses',old.id,{text});else add('verses',{reference:r,text,translation:'NKJV',status:'Learning',interval:1,nextReview:dateISO(new Date(Date.now()+86400000))});}
 });
+render();
+
+const renderBeforeDedupe=render;
+render=function(){renderBeforeDedupe();const seen=new Set();document.querySelectorAll('#app .page-heading').forEach(h=>{const k=h.querySelector('h1').textContent;if(seen.has(k))h.remove();else seen.add(k);});};
 render();
