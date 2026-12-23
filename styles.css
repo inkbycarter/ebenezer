@@ -375,3 +375,16 @@ body.locked>*:not(#lock){visibility:hidden}
  .mobile-nav>.nav-button{flex:1 1 0!important;min-width:0!important;padding:5px 1px!important}
  .mobile-nav>.nav-button span:last-child{font-size:11.5px;white-space:normal!important;overflow-wrap:break-word}
 }
+/* 6.5 one field size everywhere */
+#app label:has(>select),#app label:has(>input:not([type=checkbox])){display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#app select,#app input:not([type=checkbox]):not([type=file]):not([data-journal-search]),#app .layout-card select,#app #pin-new,#app #reminder-time,#app #plan-year,#app #reading-date{box-sizing:border-box;width:280px!important;max-width:100%!important;height:46px;min-height:46px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:12px;background-color:var(--surface-2);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:normal;letter-spacing:normal}
+#app #pin-new{letter-spacing:4px}
+#app input::-webkit-datetime-edit{font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums}
+#app input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0 10px 0 0;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);cursor:pointer;vertical-align:middle;transition:background .2s}
+#app input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .2s}
+#app input[type=checkbox]:checked{background:#3f8f5f;border-color:#3f8f5f}
+#app input[type=checkbox]:checked::before{transform:translateX(18px);background:#fff}
+#app input[type=checkbox]:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#app label:has(>input[type=checkbox]){display:flex;align-items:center;margin:12px 0}
+@media(max-width:700px){#app select,#app input:not([type=checkbox]){font-size:16px!important}}
+#app .form-grid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
