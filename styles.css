@@ -388,3 +388,20 @@ body.locked>*:not(#lock){visibility:hidden}
 #app label:has(>input[type=checkbox]){display:flex;align-items:center;margin:12px 0}
 @media(max-width:700px){#app select,#app input:not([type=checkbox]){font-size:16px!important}}
 #app .form-grid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+/* 6.6 bottom-bar More menu, themed dropdowns */
+.mobile-nav{overflow:visible!important}
+:root{color-scheme:light}
+:root[data-theme="dark"],:root[data-theme="cool"]{color-scheme:dark}
+#app select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px!important;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%)!important;background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%!important;background-size:6px 6px!important;background-repeat:no-repeat!important}
+#app select:focus{outline:2px solid var(--green);outline-offset:2px}
+#app select option{background:var(--surface);color:var(--ink)}
+@supports (appearance:base-select){
+ #app select,#app select::picker(select){appearance:base-select}
+ #app select::picker-icon{display:none}
+ #app select::picker(select){background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;margin-top:6px;box-shadow:0 12px 30px #0005}
+ #app select option{padding:10px 12px;border-radius:8px;font-size:14px}
+ #app select option:hover,#app select option:focus-visible{background:var(--green-2)}
+ #app select option:checked{background:var(--green-2);font-weight:700}
+}
+#app select{display:inline-flex;align-items:center}
+:root[data-theme="cool"] #app [data-reset-progress]{background:#3a2529;color:#ffb4ab;border-color:#6b3a3f}
