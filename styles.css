@@ -405,3 +405,5 @@ body.locked>*:not(#lock){visibility:hidden}
 }
 #app select{display:inline-flex;align-items:center}
 :root[data-theme="cool"] #app [data-reset-progress]{background:#3a2529;color:#ffb4ab;border-color:#6b3a3f}
+.brand-mark,.mobile-brand .brand-mark{background:url(logo.png) center/cover no-repeat!important}
+.brand-mark{flex:none!important;aspect-ratio:1}
