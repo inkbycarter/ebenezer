@@ -436,3 +436,54 @@ html{background:var(--surface)}
 #lock input::placeholder{font-size:14px}
 #lock input:focus{outline:2px solid var(--green);outline-offset:2px}
 #lock p:empty{display:none}
+
+/* Seasonal experience engine */
+#seasonal-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30;isolation:isolate}
+.seasonal-particle{position:absolute;top:-12vh;font-size:clamp(16px,2.5vw,30px);opacity:0;animation:seasonal-fall 8s linear infinite;text-shadow:0 3px 14px rgba(0,0,0,.12)}
+@keyframes seasonal-fall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}12%{opacity:.78}85%{opacity:.6}100%{transform:translate3d(35px,115vh,0) rotate(300deg);opacity:0}}
+#seasonal-toast{position:fixed;z-index:31;top:76px;left:50%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:var(--surface,#fff);color:var(--ink,#243328);border:1px solid var(--line,#ddd);box-shadow:0 12px 35px #0002;border-radius:999px;padding:10px 18px;font-size:12px;font-weight:650;transition:.3s}
+#seasonal-toast.show{opacity:1;transform:translate(-50%,0)}
+:root[data-season="valentines"]{--season-accent:#d66b91;--season-wash:#fff0f5}
+:root[data-season="birthday"]{--season-accent:#c58b43;--season-wash:#fff6e7}
+:root[data-season="lent"],:root[data-season="faith"]{--season-accent:#9a83bd;--season-wash:#f4effa}
+:root[data-season="solemn"]{--season-accent:#77717b;--season-wash:#e9e6e9;filter:saturate(.68)}
+:root[data-season="christmas"]{--season-accent:#b58b43;--season-wash:#fff7e8}
+:root[data-season="easter"]{--season-accent:#c49b52;--season-wash:#fff8e9}
+:root[data-season="nigeria"]{--season-accent:#39835a;--season-wash:#edf7ef}
+:root[data-season] .today-chip{color:var(--season-accent)}
+.seasonal-symbol{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:clamp(48px,10vw,110px);color:var(--season-accent,#b89a5d);opacity:.13;animation:seasonal-breathe 5s ease-in-out infinite}
+@keyframes seasonal-breathe{50%{transform:translateX(-50%) scale(1.12);opacity:.24}}
+.seasonal-sunrise{position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(0deg,#f5c66b55,transparent);animation:sunrise-in 5s ease-out both}
+@keyframes sunrise-in{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.seasonal-ecg{position:absolute;left:0;top:48%;width:100%;height:100px;stroke:#cf6871;stroke-width:3;fill:none;stroke-dasharray:900;stroke-dashoffset:900;animation:ecg-draw 3s ease forwards}
+@keyframes ecg-draw{to{stroke-dashoffset:0}}
+.seasonal-shutter{position:absolute;inset:0;background:#111;animation:shutter .9s ease-out forwards}
+@keyframes shutter{0%{opacity:0}35%{opacity:.92}100%{opacity:0}}
+.birthday-cake{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:#fff9;border-radius:24px;padding:22px;font-size:65px;box-shadow:0 12px 40px #0002}
+.birthday-cake span{display:block;font-size:12px;color:#594b3d}
+.advent-wreath{position:absolute;top:18%;left:50%;transform:translateX(-50%);font-size:clamp(28px,6vw,58px);opacity:.8}
+.seasonal-star{position:absolute;top:12%;left:50%;font-size:70px;color:#d9b45f;text-shadow:0 0 35px #f2cf78;animation:star-glow 3s ease-in-out infinite}
+@keyframes star-glow{50%{transform:scale(1.18);text-shadow:0 0 55px #f2cf78}}
+.seasonal-ribbon{position:absolute;top:16%;left:-10%;width:120%;height:12px;background:linear-gradient(90deg,#23834a 33%,#fff 33% 66%,#23834a 66%);opacity:.42;transform:rotate(-12deg)}
+.seasonal-ribbon.second{top:80%;transform:rotate(8deg)}
+.prank-note{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:var(--surface);padding:13px 20px;border-radius:14px;box-shadow:0 8px 25px #0002;font-size:13px}
+.gear-symbol{animation:gear-turn 12s linear infinite}@keyframes gear-turn{to{rotate:360deg}}
+.milestone-pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:76px;text-align:center;animation:milestone-in .8s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 10px 35px #0002}
+.milestone-pop span{display:block;font:600 13px system-ui;color:var(--ink);background:var(--surface);border-radius:99px;padding:8px 15px}
+@keyframes milestone-in{from{opacity:0;scale:.45}to{opacity:1;scale:1}}
+.seasonal-settings .toggle-row{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:13px}
+.seasonal-active{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--season-wash,#f2f5ef);border:1px solid var(--line);padding:12px;border-radius:12px;margin:12px 0}
+.seasonal-group{font:600 12px system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.seasonal-list{display:grid;gap:8px}
+.seasonal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.seasonal-item-copy{display:grid;gap:4px;min-width:0}.seasonal-item-copy strong{font-size:13px}.seasonal-item-copy small{font-size:10px;color:var(--muted)}.seasonal-item-copy span{font-size:11px;color:var(--muted)}
+.seasonal-footnote{margin-top:16px!important}
+@media(max-width:600px){.seasonal-item{align-items:flex-start}.seasonal-item-copy span{max-width:230px}.birthday-cake{top:34%}}
+@media(prefers-reduced-motion:reduce){.seasonal-particle,.seasonal-symbol,.seasonal-star,.seasonal-sunrise,.seasonal-ecg,.seasonal-shutter,.milestone-pop,.gear-symbol{animation:none!important;transition:none!important}.seasonal-particle{opacity:.25}}
+
+:root[data-season="valentines"] .btn:not(.ghost){background:#c65f87;border-color:#c65f87}
+:root[data-season="valentines"] .hero{background:radial-gradient(circle at 88% 15%,#f4b4ce66,transparent 30%),linear-gradient(118deg,#58263f,#9d456d 72%,#c66d91)}
+:root[data-season="birthday"] .today-chip{background:#fff2d8;color:#986b2d}
+:root[data-season="christmas"] .hero{background:radial-gradient(circle at 88% 12%,#e9c97955,transparent 30%),linear-gradient(118deg,#173d2d,#2c6048 72%,#426a4f)}
+:root[data-season="lent"] .today-chip{background:#f1eafa;color:#8066a6}
+:root[data-season="nigeria"] .today-chip{background:#e8f4e9;color:#287449}
