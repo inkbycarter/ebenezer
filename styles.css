@@ -407,3 +407,16 @@ body.locked>*:not(#lock){visibility:hidden}
 :root[data-theme="cool"] #app [data-reset-progress]{background:#3a2529;color:#ffb4ab;border-color:#6b3a3f}
 .brand-mark,.mobile-brand .brand-mark{background:url(logo.png) center/cover no-repeat!important}
 .brand-mark{flex:none!important;aspect-ratio:1}
+
+/* 7.1 no blue tap flash, review pop-up */
+html,button,a,label,select,input{-webkit-tap-highlight-color:transparent}
+button{user-select:none;-webkit-user-select:none}
+button:active:not(:disabled){transform:scale(.97)}
+#review-pop{box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink)}
+#review-pop::backdrop{background:#0008}
+#review-pop h2{margin:6px 0 16px;text-transform:none}
+#review-pop .eyebrow{text-transform:uppercase}
+.pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pop-grid div{display:flex;flex-direction:column;padding:12px;border-radius:14px;background:var(--surface-2)}
+.pop-grid strong{font-size:22px}.pop-grid span{font-size:13px;color:var(--muted)}
+.pop-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.pop-actions .btn{flex:1;min-height:46px}

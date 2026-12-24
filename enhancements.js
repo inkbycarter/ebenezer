@@ -144,7 +144,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.verseReview){const x=all('verses').find(y=>y.id===b.dataset.verseReview);if(x){const interval=Math.min(60,Math.max(1,safeNum(x.interval,1))*2);update('verses',x.id,{lastReview:today(),interval,nextReview:dateISO(new Date(Date.now()+interval*86400000)),status:'Review'});}return;}
  if(b.dataset.flashcard){flashcardReveal[b.dataset.flashcard]=!flashcardReveal[b.dataset.flashcard];render();return;}
  if(b.dataset.revisionDone){const x=all('revisions').find(y=>y.id===b.dataset.revisionDone);if(x){const interval=Math.min(60,Math.max(1,safeNum(x.interval,1))*2);update('revisions',x.id,{lastReviewed:today(),reviewCount:safeNum(x.reviewCount)+1,interval,due:dateISO(new Date(Date.now()+interval*86400000))});}return;}
- if(b.dataset.review){e.preventDefault();e.stopImmediatePropagation();activeEdit={k:'reviews',id:null};render();const f=$('[data-record="reviews"]');if(f){f.elements.period.value=b.dataset.review;f.elements.date.value=today();const evidence=reviewEvidence(b.dataset.review,today());toast('Evidence prepared: '+Object.entries(evidence).map(([k,v])=>k+' '+v).join(' · '));}return;}
+ if(b.dataset.review){e.preventDefault();e.stopImmediatePropagation();activeEdit={k:'reviews',id:null};render();const f=$('[data-record="reviews"]');if(f){f.elements.period.value=b.dataset.review;f.elements.date.value=today();const evidence=reviewEvidence(b.dataset.review,today());showReview(b.dataset.review,evidence);}return;}
 },true);
 
 // Validation and normalization for all data forms.
@@ -447,4 +447,34 @@ render();
 
 checkReminders=function(){const p=db.preferences||{};if(p.notifications===false)return;if(new Date().toTimeString().slice(0,5)===(p.reminderTime||'21:00'))sendReminder('daily:'+today(),'Ebenezer','Time for your reading, challenge and check-in.');};
 document.addEventListener('change',e=>{if(e.target.id!=='reminder-time')return;db.preferences={...db.preferences,reminderTime:e.target.value};save();toast('Reminder time saved');});
+render();
+
+// Review summary pop-up
+function showReview(period,ev){
+ const names={bible:'Bible readings',devotions:'Devotions',prayers:'Prayers',studyMinutes:'Study minutes',workouts:'Workouts',runs:'Runs',goals:'Goals',books:'Books'};
+ document.getElementById('review-pop')?.remove();
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="review-pop"><div class="eyebrow">${esc(period)} review</div><h2>What you recorded</h2><div class="pop-grid">${Object.entries(names).map(([k,n])=>`<div><strong>${esc(ev[k]??0)}</strong><span>${n}</span></div>`).join('')}</div><div class="pop-actions"><button type="button" class="btn" data-pop="write">Write reflection</button><button type="button" class="btn secondary" data-pop="cancel">Cancel</button></div></dialog>`);
+ const d=document.getElementById('review-pop');
+ const cancel=()=>{d.close();d.remove();activeEdit=null;render();};
+ d.addEventListener('cancel',e=>{e.preventDefault();cancel();});
+ d.onclick=e=>{const c=e.target.closest('[data-pop]')?.dataset.pop;if(e.target===d||c==='cancel')cancel();else if(c==='write'){d.close();d.remove();$('[data-record="reviews"]')?.scrollIntoView({behavior:'smooth',block:'start'});}};
+ d.showModal();
+}
+
+// Monthly backup reminder (per device)
+const renderBeforeBackup=render;
+render=function(){renderBeforeBackup();
+ if(tab!=='Today'||!Object.values(db).some(v=>Array.isArray(v)&&v.length))return;
+ let since=Number(localStorage.getItem('eb:lastBackup'));
+ if(!since){since=Date.now();localStorage.setItem('eb:lastBackup',since);}
+ if(Date.now()-since<30*86400000)return;
+ $('#app .page-heading')?.insertAdjacentHTML('afterend','<section class="content-card"><h2>Time for a backup</h2><p class="sub">It has been over 30 days. Sync copies deletions too, so keep a file of your own.</p><button class="btn" data-action="export">Export backup</button></section>');
+};
+addEventListener('click',e=>{if(!e.target.closest('[data-action="export"]'))return;localStorage.setItem('eb:lastBackup',Date.now());setTimeout(render,200);},true);
+render();
+
+// Reset buttons exist for testing only and vanish on 1 January 2027
+const renderBeforeResetCutoff=render;
+render=function(){renderBeforeResetCutoff();if(today()<'2027-01-01')return;
+ const b=$('#app [data-reset-progress]');b?.closest('.content-card')?.remove();};
 render();
