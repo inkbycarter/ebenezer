@@ -1,5 +1,5 @@
-const CACHE='ebenezer-shell-v26';
-const FILES=['./','./index.html','./styles.css','./app.js','./enhancements.js','./cloud.js','./lock.js','./logo.png','./mark-light.png','./mark-dark.png','./favicon.png','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='ebenezer-shell-v27';
+const FILES=['./','./index.html','./styles.css','./app.js','./enhancements.js','./cloud.js','./seasons.js','./lock.js','./logo.png','./mark-light.png','./mark-dark.png','./favicon.png','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
