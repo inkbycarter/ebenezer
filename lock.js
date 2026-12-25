@@ -45,14 +45,9 @@
 /* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
   const body=document.body;let open=false,timer;
-  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('dock',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:pin')==='1'));};
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:pin')==='1'));};
   const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
   const side=document.querySelector('.sidebar');
-  const pin=document.createElement('button');pin.type='button';pin.className='pin';pin.title=pin.ariaLabel='Pin sidebar open';
-  pin.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>';
-  const pinned=()=>localStorage.getItem('eb:pin')==='1';pin.setAttribute('aria-pressed',pinned());
-  pin.addEventListener('click',()=>{localStorage.setItem('eb:pin',pinned()?'0':'1');pin.setAttribute('aria-pressed',pinned());apply();});
-  side.appendChild(pin);
   side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
   side.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')set(false,180);});
   side.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))set(true,0);});
@@ -86,43 +81,58 @@
   render();
 })();
 
-/* Living header, account menu, quick log and bottom bar. */
+/* Stitch layout: its markup and classes, wired to the real app. */
 (() => {
-  document.getElementById('today-button')?.remove();
-  const bar=document.querySelector('.topbar'),actions=bar.querySelector('.topbar-actions'),nav=document.getElementById('mobile-nav');
-  const hello=document.createElement('div');hello.className='hello';bar.insertBefore(hello,document.getElementById('top-date'));
-  actions.innerHTML='<button type="button" class="plus" aria-label="Quick log">+</button><button type="button" class="who" id="me" aria-expanded="false"></button><div id="me-menu" class="me-menu" hidden></div>';
-  const me=document.getElementById('me'),menu=document.getElementById('me-menu');
-  const quick=document.createElement('div');quick.className='quicklog';quick.hidden=true;document.body.appendChild(quick);
-  quick.innerHTML=[['Devotion','Spirituality|devotion'],['Push-ups and sit-ups','Physical Growth|challenges'],['Study session','Academics|study'],['Run','Physical Growth|runs'],['Struggle log','Self-mastery|struggles']].map(([n,g])=>`<button type="button" data-go="${g}">${n}</button>`).join('');
-  const themes=[['light','Warm light'],['cool','Cool dark'],['dark','Forest dark']];
+  const $=q=>document.querySelector(q),el=(tag,cls,html='')=>{const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n;};
+  const icon=p=>`<span class="ic ic-${p.replace(/ /g,'-')}"></span>`;
+  $('#today-button')?.remove();
+  const shell=$('.app-shell'),main=$('.main-area'),bar=$('.topbar'),side=$('.sidebar'),nav=$('#mobile-nav');
+  shell.classList.add('app-backdrop');main.classList.add('workspace-col');
+  const halo=el('div','sidebar-halo');side.before(halo);halo.appendChild(side);
+  const brand=side.querySelector('.brand'),row=el('div','brand-row');brand.before(row);row.appendChild(brand);
+  brand.innerHTML='<span class="brand-mark"></span><span class="brand-copy"><strong>Ebenezer</strong><small>THUS FAR, THE LORD HAS HELPED US</small></span>';
+  const pin=el('button','collapse-btn','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>');pin.type='button';pin.title='Pin sidebar open';row.appendChild(pin);
+  const setPin=v=>{localStorage.setItem('eb:pin',v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=document.body.classList.contains('nav-bottom');};
+  pin.onclick=()=>{setPin(!halo.classList.contains('pinned'));pin.blur();};
+  const wrap=el('div','island-wrap');bar.before(wrap);wrap.appendChild(bar);bar.className='topbar island';
+  bar.innerHTML='<div class="island-main"><div class="island-left"><div class="cairn-badge"><img src="logo.png" alt="" width="26" height="26"></div><div class="greeting-text" id="hello"></div></div><div class="island-right"><div class="date-words" id="top-date"></div><button type="button" class="who" id="me" aria-expanded="false"></button></div></div><div class="year-line-wrap" id="year-bar"></div>';
+  const menu=el('div','me-menu');menu.id='me-menu';menu.hidden=true;wrap.appendChild(menu);
+  const anchor=el('div','dock-anchor'),ring=el('div','dock-halo');nav.before(anchor);anchor.appendChild(ring);ring.appendChild(nav);nav.classList.add('dock');
+  const quick=el('div','quicklog',[['Devotion','Spirituality|devotion'],['Push-ups and sit-ups','Physical Growth|challenges'],['Study session','Academics|study'],['Run','Physical Growth|runs'],['Struggle log','Self-mastery|struggles']].map(([n,g])=>`<button type="button" data-go="${g}">${n}</button>`).join(''));quick.hidden=true;document.body.appendChild(quick);
+  const themes=[['dark','Forest dark'],['cool','Cool dark'],['light','Warm light']];
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const name=()=>{const p=all('profile')[0]||{};return p.displayName||'Carter';};
-  const email=()=>{try{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));return JSON.parse(localStorage.getItem(k)).user.email||'';}catch{return '';}};
-  const shut=()=>{menu.hidden=quick.hidden=true;me.setAttribute('aria-expanded','false');};
-  const fill=()=>{const now=document.documentElement.dataset.theme||'light',sync=document.getElementById('save-status')?.textContent||'Saved on this device';
-    menu.innerHTML=`<p>${esc(email()||'Not signed in')}</p><button type="button" data-place="Settings">Settings</button><button type="button" data-place="Settings">Account, sync and sign out</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button><p>Theme</p>${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}<p>${esc(sync)}<br>Ebenezer 8.1</p>`;};
+  const name=()=>(all('profile')[0]||{}).displayName||'Carter';
+  const shut=()=>{menu.hidden=quick.hidden=true;$('#me').setAttribute('aria-expanded','false');};
   const paint=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
     const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1,h=+f({hour:'2-digit',hourCycle:'h23'});
-    const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:f({year:'numeric'});
-    document.getElementById('top-date').innerHTML=`<b>${f({weekday:'short'})}, ${f({month:'short'})} ${day}</b><s aria-hidden="true">•</s><span>${note}</span>${n>0&&n<=365?`<i style="--p:${n/365}"></i>`:''}`;
-    const [cls,hi,line,art]=h>=5&&h<12?['dawn','Good morning','Start with the Word.','<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5 10l2 2M19 10l-2 2"/>']:h>=12&&h<17?['noon','Good afternoon','One thing at a time.','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M6 18l1-1M17 7l1-1"/>']:['night','Good evening','Slow down and look back gently.','<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'];
-    hello.innerHTML=`<i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${art}</svg></i><p><strong>${hi}, ${esc(name())}</strong><span>${line}</span></p>`;};
-  const heading=()=>{const h=document.querySelector('.quick')&&document.querySelector('.page-heading');if(!h||h.querySelector('.theme-switch'))return;const now=document.documentElement.dataset.theme||'light';
-    h.insertAdjacentHTML('beforeend',`<div class="theme-switch">${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}</div>`);};
-  const dockify=()=>{const sheet=nav.querySelector('.more-sheet'),more=nav.querySelector('[data-more]');if(!sheet||!more)return;
-    const sm=nav.querySelector(':scope>[data-place="Self-mastery"]');if(sm){sheet.prepend(sm);if(sm.classList.contains('active'))more.classList.add('active');}
-    nav.querySelectorAll(':scope>.nav-button').forEach(b=>{const p=b.dataset.place;b.innerHTML=`<span class="nav-icon">${p?'':'•••'}</span><em>${p?p.replace(' Growth',''):'More'}</em>`;b.setAttribute('aria-label',p||'More');});
-    const plus=document.createElement('button');plus.type='button';plus.className='plus';plus.innerHTML='<span class="nav-icon">+</span><em>Add</em>';plus.setAttribute('aria-label','Quick log');nav.insertBefore(plus,nav.querySelector(':scope>[data-place="Physical Growth"]'));};
+    const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:String(y);
+    $('#top-date').innerHTML=`<strong>${f({weekday:'short'})}, ${f({month:'short'})} ${day}</strong><i class="sep"></i><span>${note}</span>`;
+    $('#year-bar').innerHTML=n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:'';
+    const [hi,line]=h>=5&&h<12?['Good morning','Start with the Word.']:h>=12&&h<17?['Good afternoon','One thing at a time.']:['Good evening','Slow down and look back gently.'];
+    $('#hello').innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${line}</span>`;};
+  const dress=()=>{
+    side.querySelectorAll('.side-nav .nav-button').forEach(b=>{const p=b.dataset.place;if(p)b.innerHTML=`<span class="nav-icon"></span><span class="nav-label">${p}</span>`;});
+    const more=nav.querySelector('[data-more]'),sheet=nav.querySelector('.more-sheet');
+    if(more&&sheet){const sm=nav.querySelector(':scope>[data-place="Self-mastery"]');if(sm){sheet.prepend(sm);if(sm.classList.contains('active'))more.classList.add('active');}
+      nav.querySelectorAll(':scope>button').forEach(b=>{const p=b.dataset.place;b.classList.remove('nav-button');b.classList.add('dock-tab');b.innerHTML=`${p?icon(p):'<span>•••</span>'}<span class="label">${p?p.replace(' Growth',''):'More'}</span>`;});
+      const cell=el('div','dock-plus-cell','<button type="button" class="dock-plus plus" aria-label="Quick log" style="font-size:24px">+</button>');nav.insertBefore(cell,nav.querySelector(':scope>[data-place="Physical Growth"]'));}
+    [...main.children].forEach(c=>{if(c!==wrap&&!c.contains(nav))c.classList.add('page-content');});
+    const q=$('.form-actions.quick, .quick-actions');if(!q)return;
+    q.className='quick-actions';
+    q.querySelectorAll('button').forEach((b,i)=>{const primary=!b.classList.contains('secondary');b.className='action-btn'+(primary?' primary':'');if(!b.querySelector('.ic'))b.insertAdjacentHTML('afterbegin',icon(['Reviews','Self-mastery','Spirituality','Physical Growth'][i]));});
+    $('.hero>div:first-child')?.classList.add('hero-copy');
+    const grid=q.nextElementSibling;if(grid){grid.className='stat-grid';[...grid.children].forEach((c,i)=>{const [label,value]=[c.firstElementChild.textContent,c.lastElementChild.textContent];c.innerHTML=`<div class="stat-top"><span>${label}</span><span class="stat-badge">${icon(['Spirituality','Academics','Physical Growth'][i])}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${['Daily reading plan','Focused minutes today','Sessions logged today'][i]}</div>`;});}
+    const head=$('.page-heading'),now=document.documentElement.dataset.theme||'light';
+    if(head&&!head.querySelector('.theme-pills'))head.insertAdjacentHTML('beforeend',`<div class="theme-pills">${themes.map(([v,n])=>`<button type="button" class="theme-pill${v===now?' active':''}" data-settheme="${v}">${n}</button>`).join('')}</div>`);};
   const base=window.render;
-  window.render=()=>{base();dockify();paint();heading();me.innerHTML=`<b>${esc(name()[0].toUpperCase())}</b>`;me.setAttribute('aria-label','Account: '+name());shut();};
+  window.render=()=>{base();dress();paint();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem('eb:pin')==='1');shut();};
   document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
-    if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);const open=!menu.hidden;render();if(open&&!t.closest('.theme-switch')){fill();menu.hidden=false;}return;}
+    if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);render();return;}
     if(e.target.closest('.plus')){const show=quick.hidden;shut();quick.hidden=!show;return;}
-    if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){fill();menu.hidden=false;me.setAttribute('aria-expanded','true');}return;}
+    if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){menu.innerHTML=`<div class="me-menu-label">${esc(name())}</div><button type="button" data-place="Settings">Account and settings</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button>`;menu.hidden=false;$('#me').setAttribute('aria-expanded','true');}return;}
     if(!e.target.closest('.me-menu,.quicklog')||e.target.closest('[data-action]'))shut();});
   addEventListener('keydown',e=>{if(e.key==='Escape')shut();});
-  matchMedia('(max-width:700px)').addEventListener('change',e=>{document.body.classList.toggle('dock',e.matches||document.body.classList.contains('nav-bottom'));});
+  matchMedia('(max-width:700px)').addEventListener('change',e=>{document.body.classList.toggle('docked',e.matches||document.body.classList.contains('nav-bottom'));render();});
   setInterval(paint,60000);
   render();
 })();
