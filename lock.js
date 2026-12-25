@@ -45,7 +45,7 @@
 /* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
   const body=document.body;let open=false,timer;
-  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.toggle('nav-closed',!bottom&&!open);body.classList.toggle('rail-open',!bottom&&open);};
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('dock',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&open);};
   const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
   const side=document.querySelector('.sidebar');
   side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
@@ -81,28 +81,42 @@
   render();
 })();
 
-/* Header: date block and the account menu (replaces the home and star buttons). */
+/* Living header, account menu, quick log and bottom bar. */
 (() => {
-  document.getElementById('today-button').remove();
-  const actions=document.querySelector('.topbar-actions');
-  actions.innerHTML='<button type="button" class="avatar" id="me" aria-label="Menu" aria-expanded="false"></button><div id="me-menu" class="me-menu" hidden></div>';
+  document.getElementById('today-button')?.remove();
+  const bar=document.querySelector('.topbar'),actions=bar.querySelector('.topbar-actions'),nav=document.getElementById('mobile-nav');
+  const hello=document.createElement('div');hello.className='hello';bar.insertBefore(hello,actions);
+  actions.innerHTML='<button type="button" class="plus" aria-label="Quick log">+</button><button type="button" class="who" id="me" aria-expanded="false"></button><div id="me-menu" class="me-menu" hidden></div>';
   const me=document.getElementById('me'),menu=document.getElementById('me-menu');
+  const quick=document.createElement('div');quick.className='quick';quick.hidden=true;document.body.appendChild(quick);
+  quick.innerHTML=[['Devotion','Spirituality|devotion'],['Push-ups and sit-ups','Physical Growth|challenges'],['Study session','Academics|study'],['Run','Physical Growth|runs'],['Struggle log','Self-mastery|struggles']].map(([n,g])=>`<button type="button" data-go="${g}">${n}</button>`).join('');
   const themes=[['light','Warm light'],['cool','Cool dark'],['dark','Forest dark']];
-  const person='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>';
-  const shut=()=>{menu.hidden=true;me.setAttribute('aria-expanded','false');};
-  const fill=()=>{const now=document.documentElement.dataset.theme||'light';
-    menu.innerHTML='<button type="button" data-place="Settings">Settings</button><button type="button" data-action="export">Export backup</button><p>Theme</p>'+themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('');};
-  const paintDate=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
-    const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1;
-    const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Day ${n} of 365`:f({year:'numeric'});
-    document.getElementById('top-date').innerHTML=`<span class="date-tile"><small>${f({month:'short'})}</small><b>${day}</b></span><span class="date-words"><strong>${f({weekday:'long'})}</strong><span>${note}</span>${n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:''}</span>`;};
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const name=()=>{const p=all('profile')[0]||{};return p.name||p.preferredName||'Carter';};
+  const email=()=>{try{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));return JSON.parse(localStorage.getItem(k)).user.email||'';}catch{return '';}};
+  const shut=()=>{menu.hidden=quick.hidden=true;me.setAttribute('aria-expanded','false');};
+  const fill=()=>{const now=document.documentElement.dataset.theme||'light',sync=document.getElementById('save-status')?.textContent||'Saved on this device';
+    menu.innerHTML=`<p>${esc(email()||'Not signed in')}</p><button type="button" data-place="Settings">Settings</button><button type="button" data-place="Settings">Account, sync and sign out</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button><p>Theme</p>${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}<p>${esc(sync)}<br>Ebenezer 7.8</p>`;};
+  const paint=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
+    const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1,h=+f({hour:'2-digit',hourCycle:'h23'});
+    const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:f({year:'numeric'});
+    document.getElementById('top-date').innerHTML=`<span class="date-tile"><small>${f({month:'short'})}</small><b>${day}</b></span><span class="date-words"><strong>${f({weekday:'long'})}</strong><span>${note}</span>${n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:''}</span>`;
+    const [cls,hi,line]=h>=5&&h<12?['dawn','Good morning','Start with the Word.']:h>=12&&h<17?['noon','Good afternoon','One thing at a time.']:['night','Good evening','Slow down and look back gently.'];
+    if(hello.dataset.k!==cls){hello.dataset.k=cls;hello.className='hello '+cls;}
+    hello.innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${line}</span>`;};
+  const dockify=()=>{const sheet=nav.querySelector('.more-sheet'),more=nav.querySelector('[data-more]');if(!sheet||!more)return;
+    const sm=nav.querySelector(':scope>[data-place="Self-mastery"]');if(sm){sheet.prepend(sm);if(sm.classList.contains('active'))more.classList.add('active');}
+    nav.querySelectorAll(':scope>.nav-button').forEach(b=>{const p=b.dataset.place;b.innerHTML=`<span class="nav-icon">${p?'':'•••'}</span><em>${p?p.replace(' Growth',''):'More'}</em>`;b.setAttribute('aria-label',p||'More');});
+    const plus=document.createElement('button');plus.type='button';plus.className='plus';plus.textContent='+';plus.setAttribute('aria-label','Quick log');nav.insertBefore(plus,nav.querySelector(':scope>[data-place="Physical Growth"]'));};
   const base=window.render;
-  window.render=()=>{base();paintDate();me.innerHTML=person;me.classList.toggle('on',tab==='Settings');shut();};
-  me.addEventListener('click',()=>{if(!menu.hidden)return shut();fill();menu.hidden=false;me.setAttribute('aria-expanded','true');});
+  window.render=()=>{base();dockify();paint();me.innerHTML=`<b>${esc(name()[0])}</b><span>${esc(name())} ▾</span>`;shut();};
   document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
     if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);if(tab==='Settings')render();else fill();return;}
-    if(!e.target.closest('.topbar-actions'))shut();});
-  menu.addEventListener('click',e=>{if(e.target.closest('[data-action]'))shut();});
+    if(e.target.closest('.plus')){const show=quick.hidden;shut();quick.hidden=!show;return;}
+    if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){fill();menu.hidden=false;me.setAttribute('aria-expanded','true');}return;}
+    if(!e.target.closest('.me-menu,.quick')||e.target.closest('[data-action]'))shut();});
   addEventListener('keydown',e=>{if(e.key==='Escape')shut();});
+  matchMedia('(max-width:700px)').addEventListener('change',e=>{document.body.classList.toggle('dock',e.matches||document.body.classList.contains('nav-bottom'));});
+  setInterval(paint,60000);
   render();
 })();
