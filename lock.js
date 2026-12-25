@@ -14,18 +14,23 @@
   let left=0;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>60000)lock();});
   const main=['Today','Spirituality','Self-mastery','Physical Growth'];let more=false;
+  const paintMore=()=>{const nav=document.getElementById('mobile-nav'),m=nav.querySelector('[data-more]');if(!m)return;
+    nav.querySelectorAll(':scope>[data-place]').forEach(b=>b.classList.toggle('active',!more&&b.dataset.place===placeOf()[0]));
+    m.classList.toggle('active',more||!!nav.querySelector('.more-sheet .active'));m.setAttribute('aria-expanded',more);};
   const base=window.render;
   window.render=()=>{base();
-    const nav=document.getElementById('mobile-nav'),btns=[...nav.querySelectorAll('[data-place]')],rest=btns.filter(b=>!main.includes(b.dataset.place));
+    const nav=document.getElementById('mobile-nav'),btns=[...nav.querySelectorAll('[data-place]')],rest=btns.filter(b=>!main.includes(b.dataset.place)&&b.dataset.place!=='Settings');
+    btns.find(b=>b.dataset.place==='Settings')?.remove();
     const sheet=document.createElement('div');sheet.className='more-sheet';sheet.hidden=!more;rest.forEach(b=>sheet.appendChild(b));
-    nav.insertAdjacentHTML('beforeend',`<button class="nav-button ${rest.some(b=>b.classList.contains('active'))?'active':''}" data-more><span class="nav-icon">⋯</span><span>More</span></button>`);nav.appendChild(sheet);
+    nav.insertAdjacentHTML('beforeend',`<button class="nav-button ${rest.some(b=>b.classList.contains('active'))?'active':''}" data-more><span class="nav-icon">⋯</span><span>More</span></button>`);nav.appendChild(sheet);paintMore();
     document.querySelector('#app .subnav .active')?.scrollIntoView?.({block:'nearest',inline:'center'});
     if(tab==='Settings')document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card"><h2>PIN lock</h2><p class="sub">For this device only. It locks on opening and after a minute away. It stops casual snooping, not a determined person.</p><label>${saved()?'Current or new PIN':'New PIN'} (4 to 8 digits)<input type="text" class="pin-mask" id="pin-new" name="new-code" inputmode="numeric" autocomplete="off" data-lpignore="true" data-1p-ignore maxlength="8"></label><div class="form-actions"><button class="btn" data-pin="set">${saved()?'Change PIN':'Turn on'}</button>${saved()?'<button class="btn secondary" data-pin="off">Turn off (enter PIN)</button>':''}</div></section>`);
   };
   addEventListener('click',async e=>{
+    if(more&&!e.target.closest('#mobile-nav')){more=false;document.querySelector('.more-sheet').hidden=true;paintMore();}
     const b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-more')){more=!more;document.querySelector('.more-sheet').hidden=!more;return;}
-    if(b.dataset.place&&more){more=false;document.querySelector('.more-sheet').hidden=true;}
+    if(b.hasAttribute('data-more')){more=!more;document.querySelector('.more-sheet').hidden=!more;paintMore();return;}
+    if(b.dataset.place&&more){more=false;document.querySelector('.more-sheet').hidden=true;paintMore();}
     
     if(!b.dataset.pin)return;
     const v=document.getElementById('pin-new').value,p=saved();
@@ -37,11 +42,16 @@
   render();lock();
 })();
 
-/* Desktop navigation: sidebar you can close, or a bottom bar. */
+/* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
-  const apply=()=>{document.body.classList.toggle('nav-bottom',localStorage.getItem('eb:layout')==='bottom');document.body.classList.toggle('nav-closed',localStorage.getItem('eb:sidebar')==='closed');};
-  document.querySelector('.topbar').insertAdjacentHTML('afterbegin','<button type="button" class="icon-button" id="side-toggle" aria-label="Show or hide the sidebar" title="Show or hide the sidebar">☰</button>');
-  document.getElementById('side-toggle').onclick=()=>{localStorage.setItem('eb:sidebar',document.body.classList.contains('nav-closed')?'open':'closed');apply();};
+  const body=document.body;let open=false,timer;
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.toggle('nav-closed',!bottom&&!open);body.classList.toggle('rail-open',!bottom&&open);};
+  const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
+  const side=document.querySelector('.sidebar');
+  side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
+  side.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')set(false,180);});
+  side.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))set(true,0);});
+  side.addEventListener('focusout',e=>{if(!side.contains(e.relatedTarget)&&!side.matches(':hover'))set(false,0);});
   const base=window.render;
   window.render=()=>{base();if(tab!=='Settings')return;const bottom=localStorage.getItem('eb:layout')==='bottom';
     document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card layout-card"><h2>Navigation on a computer</h2><label>Menu position<select id="nav-layout"><option value="side">Sidebar</option><option value="bottom" ${bottom?'selected':''}>Bottom bar</option></select></label></section>`);};
@@ -58,7 +68,6 @@
 
 /* Desktop extras: edge toggle, hover names on the icon rail, auto-hiding bottom bar. */
 (() => {
-  document.querySelector('.app-shell').appendChild(document.getElementById('side-toggle'));
   const base=window.render;
   window.render=()=>{base();document.body.classList.remove('dock-away');
     document.querySelectorAll('#nav [data-place]').forEach(b=>b.title=b.dataset.place);};
@@ -69,5 +78,31 @@
     last=y;},{passive:true});
   addEventListener('mousemove',e=>{if(e.clientY>innerHeight-70)show();},{passive:true});
   document.getElementById('mobile-nav').addEventListener('focusin',show);
+  render();
+})();
+
+/* Header: date block and the account menu (replaces the home and star buttons). */
+(() => {
+  document.getElementById('today-button').remove();
+  const actions=document.querySelector('.topbar-actions');
+  actions.innerHTML='<button type="button" class="avatar" id="me" aria-label="Menu" aria-expanded="false"></button><div id="me-menu" class="me-menu" hidden></div>';
+  const me=document.getElementById('me'),menu=document.getElementById('me-menu');
+  const themes=[['light','Warm light'],['cool','Cool dark'],['dark','Forest dark']];
+  const person='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>';
+  const shut=()=>{menu.hidden=true;me.setAttribute('aria-expanded','false');};
+  const fill=()=>{const now=document.documentElement.dataset.theme||'light';
+    menu.innerHTML='<button type="button" data-place="Settings">Settings</button><button type="button" data-action="export">Export backup</button><p>Theme</p>'+themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('');};
+  const paintDate=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
+    const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1;
+    const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Day ${n} of 365`:f({year:'numeric'});
+    document.getElementById('top-date').innerHTML=`<span class="date-tile"><small>${f({month:'short'})}</small><b>${day}</b></span><span class="date-words"><strong>${f({weekday:'long'})}</strong><span>${note}</span>${n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:''}</span>`;};
+  const base=window.render;
+  window.render=()=>{base();paintDate();me.innerHTML=person;me.classList.toggle('on',tab==='Settings');shut();};
+  me.addEventListener('click',()=>{if(!menu.hidden)return shut();fill();menu.hidden=false;me.setAttribute('aria-expanded','true');});
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
+    if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);if(tab==='Settings')render();else fill();return;}
+    if(!e.target.closest('.topbar-actions'))shut();});
+  menu.addEventListener('click',e=>{if(e.target.closest('[data-action]'))shut();});
+  addEventListener('keydown',e=>{if(e.key==='Escape')shut();});
   render();
 })();

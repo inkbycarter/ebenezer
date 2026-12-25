@@ -347,13 +347,10 @@ body.locked>*:not(#lock){visibility:hidden}
 #app .layout-card select{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink)}
 .mobile-nav .nav-button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
 .mobile-nav .nav-icon,.mobile-nav .nav-button.active .nav-icon{display:flex;align-items:center;justify-content:center;width:44px;height:28px;padding:0;border-radius:10px}
-#side-toggle{display:none}
 @media(min-width:701px){
- #side-toggle{display:inline-flex;align-items:center;justify-content:center;margin-right:14px}
  .topbar{justify-content:flex-start}.topbar-actions{margin-left:auto}
  body.nav-closed .sidebar,body.nav-bottom .sidebar{display:none}
  body.nav-closed .main-area,body.nav-bottom .main-area{margin-left:0}
- body.nav-bottom #side-toggle,body.nav-bottom .layout-card~#none{display:none}
  body.nav-bottom .mobile-nav{display:flex;position:fixed;z-index:20;bottom:12px;left:50%;transform:translateX(-50%);width:min(680px,94vw);padding:8px;gap:4px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 12px 34px #0005}
  body.nav-bottom .mobile-nav>.nav-button{flex:1 1 0;font-size:12px}
  body.nav-bottom .more-sheet:not([hidden]){display:grid}
@@ -460,12 +457,6 @@ html{background:var(--surface)}
  .side-nav .nav-button.active .nav-icon{background:var(--green);color:var(--bg)}
 
  /* toggle: a small arrow sitting on the sidebar edge, on the header line */
- body:not(.nav-bottom) #side-toggle{font-size:0;display:grid;place-items:center;position:fixed;z-index:11;left:239px;top:calc(var(--head) - 14px);width:26px;height:26px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface)!important;box-shadow:0 3px 10px #0004}
- #side-toggle:before{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 0 2px 2px;transform:translateX(1px) rotate(45deg)}
- #side-toggle:hover{border-color:var(--green)!important}
- #side-toggle:hover:before{border-color:var(--green)}
- body.nav-closed:not(.nav-bottom) #side-toggle{left:63px}
- body.nav-closed #side-toggle:before{transform:translateX(-1px) rotate(225deg)}
 
  /* closed sidebar becomes an icon rail */
  body.nav-closed:not(.nav-bottom) .sidebar{display:flex;width:76px;padding:0 10px 20px}
@@ -482,3 +473,39 @@ html{background:var(--surface)}
  body.nav-bottom .mobile-nav{transition:transform .25s ease}
  body.nav-bottom.dock-away .mobile-nav{transform:translate(-50%,calc(100% + 24px))}
 }
+
+/* 7.7 date block and account menu */
+.topbar{z-index:8}
+.topbar .topbar-date{display:flex;align-items:center;gap:11px;margin-left:12px;color:var(--ink)}
+.date-tile{width:42px;height:42px;flex:none;display:grid;align-content:center;justify-items:center;line-height:1;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.date-tile small{font-size:9px;color:var(--green);font-weight:700}
+.date-tile b{font:600 19px Georgia,serif}
+.date-words{display:grid;gap:2px;line-height:1.2;white-space:nowrap}
+.date-words strong{font:600 15px Georgia,serif}
+.date-words>span{font-size:11px;color:var(--muted)}
+.date-words i{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--green) var(--p),var(--line) var(--p))}
+.topbar-actions{position:relative;margin-left:auto}
+button.avatar{border:1px solid var(--line);cursor:pointer;padding:0}
+button.avatar.on,button.avatar[aria-expanded="true"]{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.me-menu[hidden]{display:none}
+.me-menu{position:absolute;right:0;top:calc(100% + 10px);width:200px;display:grid;padding:8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 34px #0005}
+.me-menu button{border:0;background:none;color:var(--ink);text-align:left;padding:10px;border-radius:9px;cursor:pointer}
+.me-menu button:hover{background:var(--surface-2)}
+.me-menu button[aria-pressed="true"]{color:var(--green);font-weight:700}
+.me-menu button[aria-pressed="true"]:after{content:"✓";float:right}
+.me-menu p{margin:6px 0 2px;padding:8px 10px 0;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+@media(max-width:500px){.topbar .mobile-brand strong{display:none}}
+/* 7.7 hover rail: icons hold their position while it opens */
+@media(min-width:701px){
+ body:not(.nav-bottom) .sidebar{padding:0 10px 20px;overflow:hidden;transition:width .2s ease}
+ body.rail-open .sidebar{width:252px;box-shadow:14px 0 36px #0004}
+ body.rail-open .main-area{margin-left:76px}
+ body:not(.nav-bottom) .brand{margin:0 -10px 16px;padding:0 15px;justify-content:flex-start;white-space:nowrap}
+ body:not(.nav-bottom) .side-nav{padding:0 2px 12px;overflow-x:hidden}
+ body:not(.nav-bottom) .side-nav .nav-button{justify-content:flex-start;padding:5px 6px;white-space:nowrap}
+ body:not(.nav-bottom) .side-nav .nav-icon{width:40px;height:40px;font-size:19px;transition:transform .15s ease}
+ body.nav-closed .sidebar .side-label{display:block;visibility:hidden}
+ body:not(.nav-bottom) .side-nav .nav-button:hover{background:var(--surface-2);color:var(--ink)}
+ body:not(.nav-bottom) .side-nav .nav-button:hover .nav-icon{transform:scale(1.18)}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.nav-icon{transition:none!important}}
