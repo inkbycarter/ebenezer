@@ -85,7 +85,7 @@
 (() => {
   document.getElementById('today-button')?.remove();
   const bar=document.querySelector('.topbar'),actions=bar.querySelector('.topbar-actions'),nav=document.getElementById('mobile-nav');
-  const hello=document.createElement('div');hello.className='hello';bar.insertBefore(hello,actions);
+  const hello=document.createElement('div');hello.className='hello';bar.insertBefore(hello,document.getElementById('top-date'));
   actions.innerHTML='<button type="button" class="plus" aria-label="Quick log">+</button><button type="button" class="who" id="me" aria-expanded="false"></button><div id="me-menu" class="me-menu" hidden></div>';
   const me=document.getElementById('me'),menu=document.getElementById('me-menu');
   const quick=document.createElement('div');quick.className='quicklog';quick.hidden=true;document.body.appendChild(quick);
@@ -96,22 +96,23 @@
   const email=()=>{try{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));return JSON.parse(localStorage.getItem(k)).user.email||'';}catch{return '';}};
   const shut=()=>{menu.hidden=quick.hidden=true;me.setAttribute('aria-expanded','false');};
   const fill=()=>{const now=document.documentElement.dataset.theme||'light',sync=document.getElementById('save-status')?.textContent||'Saved on this device';
-    menu.innerHTML=`<p>${esc(email()||'Not signed in')}</p><button type="button" data-place="Settings">Settings</button><button type="button" data-place="Settings">Account, sync and sign out</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button><p>Theme</p>${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}<p>${esc(sync)}<br>Ebenezer 7.9</p>`;};
+    menu.innerHTML=`<p>${esc(email()||'Not signed in')}</p><button type="button" data-place="Settings">Settings</button><button type="button" data-place="Settings">Account, sync and sign out</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button><p>Theme</p>${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}<p>${esc(sync)}<br>Ebenezer 8.0</p>`;};
   const paint=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
     const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1,h=+f({hour:'2-digit',hourCycle:'h23'});
     const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:f({year:'numeric'});
-    document.getElementById('top-date').innerHTML=`<span class="date-tile"><small>${f({month:'short'})}</small><b>${day}</b></span><span class="date-words"><strong>${f({weekday:'long'})}</strong><span>${note}</span>${n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:''}</span>`;
-    const [cls,hi,line]=h>=5&&h<12?['dawn','Good morning','Start with the Word.']:h>=12&&h<17?['noon','Good afternoon','One thing at a time.']:['night','Good evening','Slow down and look back gently.'];
-    bar.classList.remove('dawn','noon','night');bar.classList.add(cls);
-    hello.innerHTML=`<div><i></i><p><strong>${hi}, ${esc(name())}</strong><span>${line}</span></p></div>`;};
+    document.getElementById('top-date').innerHTML=`<b>${f({weekday:'short'})}, ${f({month:'short'})} ${day}</b><s aria-hidden="true">•</s><span>${note}</span>${n>0&&n<=365?`<i style="--p:${n/365}"></i>`:''}`;
+    const [cls,hi,line,art]=h>=5&&h<12?['dawn','Good morning','Start with the Word.','<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5 10l2 2M19 10l-2 2"/>']:h>=12&&h<17?['noon','Good afternoon','One thing at a time.','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M6 18l1-1M17 7l1-1"/>']:['night','Good evening','Slow down and look back gently.','<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'];
+    hello.innerHTML=`<i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${art}</svg></i><p><strong>${hi}, ${esc(name())}</strong><span>${line}</span></p>`;};
+  const heading=()=>{const h=document.querySelector('.quick')&&document.querySelector('.page-heading');if(!h||h.querySelector('.theme-switch'))return;const now=document.documentElement.dataset.theme||'light';
+    h.insertAdjacentHTML('beforeend',`<div class="theme-switch">${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}</div>`);};
   const dockify=()=>{const sheet=nav.querySelector('.more-sheet'),more=nav.querySelector('[data-more]');if(!sheet||!more)return;
     const sm=nav.querySelector(':scope>[data-place="Self-mastery"]');if(sm){sheet.prepend(sm);if(sm.classList.contains('active'))more.classList.add('active');}
     nav.querySelectorAll(':scope>.nav-button').forEach(b=>{const p=b.dataset.place;b.innerHTML=`<span class="nav-icon">${p?'':'•••'}</span><em>${p?p.replace(' Growth',''):'More'}</em>`;b.setAttribute('aria-label',p||'More');});
-    const plus=document.createElement('button');plus.type='button';plus.className='plus';plus.textContent='+';plus.setAttribute('aria-label','Quick log');nav.insertBefore(plus,nav.querySelector(':scope>[data-place="Physical Growth"]'));};
+    const plus=document.createElement('button');plus.type='button';plus.className='plus';plus.innerHTML='<span class="nav-icon">+</span><em>Add</em>';plus.setAttribute('aria-label','Quick log');nav.insertBefore(plus,nav.querySelector(':scope>[data-place="Physical Growth"]'));};
   const base=window.render;
-  window.render=()=>{base();dockify();paint();me.innerHTML=`<b>${esc(name()[0])}</b><span>${esc(name())} ▾</span>`;shut();};
+  window.render=()=>{base();dockify();paint();heading();me.innerHTML=`<b>${esc(name()[0].toUpperCase())}</b>`;me.setAttribute('aria-label','Account: '+name());shut();};
   document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
-    if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);if(tab==='Settings')render();else fill();return;}
+    if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);const open=!menu.hidden;render();if(open&&!t.closest('.theme-switch')){fill();menu.hidden=false;}return;}
     if(e.target.closest('.plus')){const show=quick.hidden;shut();quick.hidden=!show;return;}
     if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){fill();menu.hidden=false;me.setAttribute('aria-expanded','true');}return;}
     if(!e.target.closest('.me-menu,.quicklog')||e.target.closest('[data-action]'))shut();});
