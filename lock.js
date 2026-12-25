@@ -45,9 +45,14 @@
 /* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
   const body=document.body;let open=false,timer;
-  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('dock',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&open);};
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('dock',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:pin')==='1'));};
   const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
   const side=document.querySelector('.sidebar');
+  const pin=document.createElement('button');pin.type='button';pin.className='pin';pin.title=pin.ariaLabel='Pin sidebar open';
+  pin.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>';
+  const pinned=()=>localStorage.getItem('eb:pin')==='1';pin.setAttribute('aria-pressed',pinned());
+  pin.addEventListener('click',()=>{localStorage.setItem('eb:pin',pinned()?'0':'1');pin.setAttribute('aria-pressed',pinned());apply();});
+  side.appendChild(pin);
   side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
   side.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')set(false,180);});
   side.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))set(true,0);});
@@ -96,7 +101,7 @@
   const email=()=>{try{const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));return JSON.parse(localStorage.getItem(k)).user.email||'';}catch{return '';}};
   const shut=()=>{menu.hidden=quick.hidden=true;me.setAttribute('aria-expanded','false');};
   const fill=()=>{const now=document.documentElement.dataset.theme||'light',sync=document.getElementById('save-status')?.textContent||'Saved on this device';
-    menu.innerHTML=`<p>${esc(email()||'Not signed in')}</p><button type="button" data-place="Settings">Settings</button><button type="button" data-place="Settings">Account, sync and sign out</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button><p>Theme</p>${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}<p>${esc(sync)}<br>Ebenezer 8.0</p>`;};
+    menu.innerHTML=`<p>${esc(email()||'Not signed in')}</p><button type="button" data-place="Settings">Settings</button><button type="button" data-place="Settings">Account, sync and sign out</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button><p>Theme</p>${themes.map(([v,n])=>`<button type="button" data-settheme="${v}" aria-pressed="${v===now}">${n}</button>`).join('')}<p>${esc(sync)}<br>Ebenezer 8.1</p>`;};
   const paint=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
     const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1,h=+f({hour:'2-digit',hourCycle:'h23'});
     const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:f({year:'numeric'});
