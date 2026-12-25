@@ -55,3 +55,19 @@
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   paint();
 })();
+
+/* Desktop extras: edge toggle, hover names on the icon rail, auto-hiding bottom bar. */
+(() => {
+  document.querySelector('.app-shell').appendChild(document.getElementById('side-toggle'));
+  const base=window.render;
+  window.render=()=>{base();document.body.classList.remove('dock-away');
+    document.querySelectorAll('#nav [data-place]').forEach(b=>b.title=b.dataset.place);};
+  const show=()=>document.body.classList.remove('dock-away');
+  let last=scrollY;
+  addEventListener('scroll',()=>{const y=scrollY,end=y+innerHeight>=document.documentElement.scrollHeight-40,sheet=document.querySelector('.more-sheet');
+    if(y<last-6||y<60||end)show();else if(y>last+6&&(!sheet||sheet.hidden))document.body.classList.add('dock-away');
+    last=y;},{passive:true});
+  addEventListener('mousemove',e=>{if(e.clientY>innerHeight-70)show();},{passive:true});
+  document.getElementById('mobile-nav').addEventListener('focusin',show);
+  render();
+})();
