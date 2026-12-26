@@ -55,7 +55,7 @@
   const base=window.render;
   window.render=()=>{base();if(tab!=='Settings')return;const bottom=localStorage.getItem('eb:layout')==='bottom';
     document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card layout-card"><h2>Navigation on a computer</h2><label>Menu position<select id="nav-layout"><option value="side">Sidebar</option><option value="bottom" ${bottom?'selected':''}>Bottom bar</option></select></label></section>`);};
-  document.addEventListener('change',e=>{if(e.target.id!=='nav-layout')return;localStorage.setItem('eb:layout',e.target.value);apply();},true);
+  document.addEventListener('change',e=>{if(e.target.id!=='nav-layout')return;localStorage.setItem('eb:layout',e.target.value);apply();render();},true);
   apply();render();
 })();
 
@@ -84,28 +84,23 @@
 /* Stitch layout: its markup and classes, wired to the real app. */
 (() => {
   const $=q=>document.querySelector(q),el=(tag,cls,html='')=>{const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n;};
-  const SVG_ICONS={
-    'Today':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a5 5 0 0 1 10 0"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/><line x1="12" y1="5.5" x2="12" y2="7.5"/><line x1="6.2" y1="7.8" x2="7.6" y2="9.2"/><line x1="17.8" y1="7.8" x2="16.4" y2="9.2"/><line x1="3.8" y1="12" x2="5.6" y2="12.4"/><line x1="20.2" y1="12" x2="18.4" y2="12.4"/></svg>',
-    'Spirituality':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5c-2-1.4-4.8-1.8-7.5-1.2v12.5c2.7-.6 5.5-.2 7.5 1.2"/><path d="M12 6.5c2-1.4 4.8-1.8 7.5-1.2v12.5c-2.7-.6-5.5-.2-7.5 1.2"/><line x1="12" y1="6.5" x2="12" y2="19"/><line x1="15.8" y1="9.2" x2="15.8" y2="14.2"/><line x1="14" y1="11" x2="17.6" y2="11"/></svg>',
-    'Self-mastery':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-3 8.4-7 9.5-4-1.1-7-4.9-7-9.5V6l7-3z"/><path d="M12 5.6l4.6 2v4c0 3.2-2 5.9-4.6 6.8-2.6-.9-4.6-3.6-4.6-6.8v-4l4.6-2z"/></svg>',
-    'Academics':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 5 21 9.5 12 14 3 9.5 12 5"/><path d="M6.5 11.4v4.4c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-4.4"/><line x1="19.5" y1="10.3" x2="19.5" y2="16"/><circle cx="19.5" cy="17.2" r="1.1"/></svg>',
-    'Physical Growth':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.5" cy="5.5" r="2"/><path d="M10.5 9.5l3-1.2 2.2 2.5 3.3.5"/><path d="M13.5 8.3l-2.3 4.4 3.3 2.3-.8 4.8"/><path d="M11.2 12.7l-3.7 2.5-2.5-.4"/><path d="M10.5 9.5l-3.2 1.8"/></svg>',
-    'Personal Development':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V11"/><path d="M12 13c0-4.2 3.2-7 7-7 0 4.2-3.2 7-7 7z"/><path d="M12 14.5c0-3.5-2.8-6-6-6 0 3.5 2.8 6 6 6z"/><path d="M6.5 19.5h11"/><path d="M8.5 19.5c1-1.4 2.2-2 3.5-2s2.5.6 3.5 2"/></svg>',
-    'Goals':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><line x1="12" y1="2.5" x2="12" y2="6.5"/><line x1="12" y1="17.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="6.5" y2="12"/><line x1="17.5" y1="12" x2="21.5" y2="12"/></svg>',
-    'Reviews':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><polyline points="19.5 3.8 19.5 7.4 15.9 7.4"/><polyline points="9 12.2 11.2 14.4 15.5 9.8"/></svg>',
-    'Settings':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
-  };
-  const icon=p=>`<span class="nav-svg">${SVG_ICONS[p]||''}</span>`;
+  const icon=p=>`<span class="ic ic-${p.replace(/ /g,'-')}"></span>`;
   const QUICK_ITEMS=[
     ['Devotion','Spirituality|devotion','menu_book'],
-    ['Workout','Physical Growth|challenges','fitness_center'],
-    ['Study','Academics|study','timer'],
+    ['Push-ups & sit-ups','Physical Growth|challenges','fitness_center'],
+    ['Study session','Academics|study','timer'],
     ['Run','Physical Growth|runs','directions_run'],
-    ['Struggle','Self-mastery|struggles','edit_note']
+    ['Struggle log','Self-mastery|struggles','edit_note']
+  ];
+  const MORE_TABS=[
+    ['Academics','Academics'],
+    ['Personal Dev','Personal Development'],
+    ['Goals','Goals'],
+    ['Reviews','Reviews'],
+    ['Settings','Settings']
   ];
   const DOCK_POS=[[-104,-42],[-63,-93],[0,-112],[63,-93],[104,-42]];
-  const SIDE_POS=[[36,-89],[80,-54],[96,0],[80,54],[36,89]];
-  const radialHTML=(pos)=>['<div class="radial-arc" aria-hidden="true"></div>',...QUICK_ITEMS.map(([n,g,ic],i)=>`<button type="button" class="radial-item" style="--i:${i};--tx:${pos[i][0]}px;--ty:${pos[i][1]}px;" data-go="${g}" role="menuitem"><span class="radial-orb"><span class="ms">${ic}</span></span><span class="radial-label">${n}</span></button>`)].join('');
+  const moreRadialHTML=()=>['<div class="radial-arc" aria-hidden="true"></div>',...MORE_TABS.map(([label,place],i)=>`<button type="button" class="radial-item" style="--i:${i};--tx:${DOCK_POS[i][0]}px;--ty:${DOCK_POS[i][1]}px;" data-place="${place}" role="menuitem"><span class="radial-orb">${icon(place)}</span><span class="radial-label">${label}</span></button>`)].join('');
   $('#today-button')?.remove();
   const shell=$('.app-shell'),main=$('.main-area'),bar=$('.topbar'),side=$('.sidebar'),nav=$('#mobile-nav');
   shell.classList.add('app-backdrop');main.classList.add('workspace-col');
@@ -113,18 +108,18 @@
   const brand=side.querySelector('.brand'),row=el('div','brand-row');brand.before(row);row.appendChild(brand);
   brand.innerHTML='<span class="brand-mark"></span><span class="brand-copy"><strong>Ebenezer</strong><small>THUS FAR, THE LORD HAS HELPED US</small></span>';
   const pin=el('button','collapse-btn','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>');pin.type='button';pin.title='Pin sidebar open';row.appendChild(pin);
-  const setPin=v=>{localStorage.setItem('eb:pin',v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=document.body.classList.contains('nav-bottom');};
+  const setPin=v=>{localStorage.setItem('eb:pin',v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=false;};
   pin.onclick=()=>{setPin(!halo.classList.contains('pinned'));pin.blur();};
   const wrap=el('div','island-wrap');bar.before(wrap);wrap.appendChild(bar);bar.className='topbar island';
-  bar.innerHTML='<div class="island-main"><div class="island-left"><div class="cairn-badge"><img src="logo.png" alt="" width="26" height="26"></div><div class="greeting-text" id="hello"></div></div><div class="island-right"><div class="date-words" id="top-date"></div><button type="button" class="who" id="me" aria-expanded="false"></button></div></div><div class="year-line-wrap" id="year-bar"></div>';
+  bar.innerHTML='<div class="island-main"><div class="island-left"><div class="cairn-badge"><img src="logo.png" alt="" width="26" height="26"></div><div class="greeting-text" id="hello"></div></div><div class="island-right"><div class="date-words" id="top-date"></div><button type="button" class="header-plus" id="headerPlusBtn" aria-expanded="false" aria-label="Quick log" title="Quick log"><span class="ms">add</span></button><button type="button" class="who" id="me" aria-expanded="false"></button></div></div><div class="year-line-wrap" id="year-bar"></div>';
   const menu=el('div','me-menu');menu.id='me-menu';menu.hidden=true;wrap.appendChild(menu);
+  const headerQuick=el('div','header-quicklog',QUICK_ITEMS.map(([n,g,ic])=>`<button type="button" data-go="${g}"><span class="ms">${ic}</span><span>${n}</span></button>`).join(''));headerQuick.id='headerQuicklog';headerQuick.hidden=true;wrap.appendChild(headerQuick);
   const anchor=el('div','dock-anchor'),ring=el('div','dock-halo');nav.before(anchor);anchor.appendChild(ring);ring.appendChild(nav);nav.classList.add('dock');
-  const dockQuick=el('div','radial-menu dock-radial',radialHTML(DOCK_POS));dockQuick.id='dockQuicklog';dockQuick.setAttribute('role','menu');dockQuick.setAttribute('aria-label','Quick log actions');anchor.prepend(dockQuick);
-  const sideQuick=el('div','radial-menu side-radial',radialHTML(SIDE_POS));sideQuick.id='sideQuicklog';sideQuick.setAttribute('role','menu');sideQuick.setAttribute('aria-label','Quick log actions');halo.appendChild(sideQuick);
+  const dockMore=el('div','radial-menu dock-radial',moreRadialHTML());dockMore.id='dockMoreMenu';dockMore.setAttribute('role','menu');dockMore.setAttribute('aria-label','More pages');anchor.prepend(dockMore);
   const themes=[['dark','Green'],['cool','Blue'],['light','White']];
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const name=()=>(all('profile')[0]||{}).displayName||'Carter';
-  const shut=()=>{menu.hidden=true;$('#me')?.setAttribute('aria-expanded','false');dockQuick.classList.remove('open');sideQuick.classList.remove('open');$('.dock-plus')?.setAttribute('aria-expanded','false');$('#sidePlusBtn')?.setAttribute('aria-expanded','false');};
+  const shut=()=>{menu.hidden=true;headerQuick.hidden=true;$('#me')?.setAttribute('aria-expanded','false');$('#headerPlusBtn')?.setAttribute('aria-expanded','false');dockMore.classList.remove('open');nav.querySelector('.dock-more-btn')?.setAttribute('aria-expanded','false');};
   const paint=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
     const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(2027,0,1))/864e5)+1,h=+f({hour:'2-digit',hourCycle:'h23'});
     const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:String(y);
@@ -133,14 +128,32 @@
     const [hi,line]=h>=5&&h<12?['Good morning','Start with the Word.']:h>=12&&h<17?['Good afternoon','One thing at a time.']:['Good evening','Slow down and look back gently.'];
     $('#hello').innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${line}</span>`;};
   const ms=n=>`<span class="ms" aria-hidden="true">${n}</span>`;
-  const foot=side.querySelector('.sidebar-bottom'),st=foot?.querySelector('#save-status');
-  if(st){foot.innerHTML='<button class="sidebar-quick-btn" id="sidePlusBtn" type="button" aria-expanded="false" aria-label="Quick log"><span class="ms">add</span><span class="sidebar-quick-label">Quick log</span></button><div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>';foot.querySelector('#save-status').textContent=st.textContent;}
+  const foot=side.querySelector('.sidebar-bottom'),st=foot?.querySelector('#save-status'),verse=foot?.querySelector('.verse-card');
+  if(st){const statusText=st.textContent;const verseHTML=verse?verse.outerHTML:'<div class="verse-card"><span class="verse-kicker">A SAMUEL REMINDER</span><p>“Thus far the Lord has helped us.”</p><small>1 Samuel 7:12</small></div>';foot.innerHTML=`${verseHTML}<div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>`;foot.querySelector('#save-status').textContent=statusText;}
   const dress=()=>{
-    side.querySelectorAll('.side-nav .nav-button').forEach(b=>{const p=b.dataset.place;if(p)b.innerHTML=`<span class="nav-icon">${SVG_ICONS[p]||''}</span><span class="nav-label">${p}</span>`;});
+    side.querySelectorAll('.side-nav .nav-button').forEach(b=>{const p=b.dataset.place;if(p)b.innerHTML=`<span class="nav-icon"></span><span class="nav-label">${p}</span>`;});
     const more=nav.querySelector('[data-more]'),sheet=nav.querySelector('.more-sheet');
-    if(more&&sheet){const sm=nav.querySelector(':scope>[data-place="Self-mastery"]');if(sm){sheet.prepend(sm);if(sm.classList.contains('active'))more.classList.add('active');}
-      nav.querySelectorAll(':scope>button').forEach(b=>{const p=b.dataset.place;b.classList.remove('nav-button');b.classList.add('dock-tab');b.innerHTML=`${p?icon(p):'<span>•••</span>'}<span class="label">${p?p.replace(' Growth',''):'More'}</span>`;});
-      const cell=el('div','dock-plus-cell','<button type="button" class="dock-plus plus" aria-expanded="false" aria-label="Quick log"><span class="ms">add</span></button>');nav.insertBefore(cell,nav.querySelector(':scope>[data-place="Physical Growth"]'));}
+    if(more&&sheet){
+      const activeMore=MORE_TABS.some(([,pl])=>pl===placeOf()[0]);
+      nav.querySelectorAll(':scope>button').forEach(b=>{
+        const p=b.dataset.place;
+        if(p){
+          b.classList.remove('nav-button');
+          b.classList.add('dock-tab');
+          const short=p==='Physical Growth'?'Physical':p==='Self-mastery'?'Mastery':p;
+          b.innerHTML=`${icon(p)}<span class="label">${short}</span>`;
+        }else if(b===more){
+          b.className='dock-more-btn'+(activeMore?' active':'');
+          b.setAttribute('aria-expanded','false');
+          b.setAttribute('aria-label','More pages');
+          b.innerHTML='<span class="more-dots">•••</span>';
+        }
+      });
+      const cell=el('div','dock-more-cell');
+      cell.appendChild(more);
+      nav.insertBefore(cell,nav.querySelector(':scope>[data-place="Self-mastery"]'));
+      dockMore.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('active',b.dataset.place===placeOf()[0]));
+    }
     [...main.children].forEach(c=>{if(c!==wrap&&!c.contains(nav))c.classList.add('page-content');});
     const q=$('.form-actions.quick, .quick-actions');if(!q)return;
     q.className='quick-actions';
@@ -153,10 +166,10 @@
   window.render=()=>{base();dress();paint();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem('eb:pin')==='1');shut();};
   document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
     if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);render();return;}
-    if(e.target.closest('.dock-plus')){const show=!dockQuick.classList.contains('open');shut();dockQuick.classList.toggle('open',show);e.target.closest('.dock-plus').setAttribute('aria-expanded',String(show));return;}
-    if(e.target.closest('#sidePlusBtn')){const show=!sideQuick.classList.contains('open');shut();sideQuick.classList.toggle('open',show);$('#sidePlusBtn').setAttribute('aria-expanded',String(show));return;}
+    if(e.target.closest('.dock-more-btn')){const show=!dockMore.classList.contains('open');shut();dockMore.classList.toggle('open',show);e.target.closest('.dock-more-btn').setAttribute('aria-expanded',String(show));return;}
+    if(e.target.closest('#headerPlusBtn')){const show=headerQuick.hidden;shut();headerQuick.hidden=!show;$('#headerPlusBtn').setAttribute('aria-expanded',String(show));return;}
     if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){menu.innerHTML=`<div class="me-menu-label">${esc(name())}</div><button type="button" data-place="Settings">Account and settings</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button>`;menu.hidden=false;$('#me').setAttribute('aria-expanded','true');}return;}
-    if(!e.target.closest('.me-menu,.radial-menu')||e.target.closest('[data-action],[data-go]'))shut();});
+    if(!e.target.closest('.me-menu,.header-quicklog,.radial-menu')||e.target.closest('[data-action],[data-go]'))shut();});
   addEventListener('keydown',e=>{if(e.key==='Escape')shut();});
   matchMedia('(max-width:700px)').addEventListener('change',e=>{document.body.classList.toggle('docked',e.matches||document.body.classList.contains('nav-bottom'));render();});
   setInterval(paint,60000);
