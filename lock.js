@@ -1,7 +1,9 @@
 /* Device PIN lock (never synced) and phone navigation. */
 (() => {
-  const KEY='eb:pin';
-  const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+  const KEY='eb:pin',SIDE_PIN_KEY='eb:sidebar-pin';
+  const legacyPin=localStorage.getItem(KEY);
+  if(legacyPin==='1'||legacyPin==='0'){if(!localStorage.getItem(SIDE_PIN_KEY))localStorage.setItem(SIDE_PIN_KEY,legacyPin);localStorage.removeItem(KEY);}
+  const saved=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&typeof v==='object'&&v.salt&&v.hash?v:null}catch{return null}};
   const digest=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
   function lock(){
     if(!saved()||document.getElementById('lock'))return;
@@ -45,7 +47,7 @@
 /* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
   const body=document.body;let open=false,timer;
-  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:pin')==='1'));};
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:sidebar-pin')==='1'));};
   const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
   const side=document.querySelector('.sidebar');
   side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
@@ -108,7 +110,7 @@
   const brand=side.querySelector('.brand'),row=el('div','brand-row');brand.before(row);row.appendChild(brand);
   brand.innerHTML='<span class="brand-mark"></span><span class="brand-copy"><strong>Ebenezer</strong><small>THUS FAR, THE LORD HAS HELPED US</small></span>';
   const pin=el('button','collapse-btn','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>');pin.type='button';pin.title='Pin sidebar open';row.appendChild(pin);
-  const setPin=v=>{localStorage.setItem('eb:pin',v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=false;};
+  const setPin=v=>{localStorage.setItem('eb:sidebar-pin',v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=false;};
   pin.onclick=()=>{setPin(!halo.classList.contains('pinned'));pin.blur();};
   const wrap=el('div','island-wrap');bar.before(wrap);wrap.appendChild(bar);bar.className='topbar island';
   bar.innerHTML='<div class="island-main"><div class="island-left"><div class="cairn-badge"><img src="logo.png" alt="" width="26" height="26"></div><div class="greeting-text" id="hello"></div></div><div class="island-right"><div class="date-words" id="top-date"></div><button type="button" class="header-plus" id="headerPlusBtn" aria-expanded="false" aria-label="Quick log" title="Quick log"><span class="ms">add</span></button><button type="button" class="who" id="me" aria-expanded="false"></button></div></div><div class="year-line-wrap" id="year-bar"></div>';
@@ -116,7 +118,7 @@
   const headerQuick=el('div','header-quicklog',QUICK_ITEMS.map(([n,g,ic])=>`<button type="button" data-go="${g}"><span class="ms">${ic}</span><span>${n}</span></button>`).join(''));headerQuick.id='headerQuicklog';headerQuick.hidden=true;wrap.appendChild(headerQuick);
   const anchor=el('div','dock-anchor'),ring=el('div','dock-halo');nav.before(anchor);anchor.appendChild(ring);ring.appendChild(nav);nav.classList.add('dock');
   const dockMore=el('div','radial-menu dock-radial',moreRadialHTML());dockMore.id='dockMoreMenu';dockMore.setAttribute('role','menu');dockMore.setAttribute('aria-label','More pages');anchor.prepend(dockMore);
-  const themes=[['dark','Green'],['cool','Blue'],['light','White']];
+  const themes=[['light','Warm Light'],['cool','Cool Dark'],['dark','Forest Green']];
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const name=()=>(all('profile')[0]||{}).displayName||'Carter';
   const shut=()=>{menu.hidden=true;headerQuick.hidden=true;$('#me')?.setAttribute('aria-expanded','false');$('#headerPlusBtn')?.setAttribute('aria-expanded','false');dockMore.classList.remove('open');nav.querySelector('.dock-more-btn')?.setAttribute('aria-expanded','false');};
@@ -163,7 +165,7 @@
     const head=$('.page-heading'),now=document.documentElement.dataset.theme||'light';
     if(head&&!head.querySelector('.theme-pills'))head.insertAdjacentHTML('beforeend',`<div class="theme-pills">${themes.map(([v,n])=>`<button type="button" class="theme-pill${v===now?' active':''}" data-settheme="${v}">${n}</button>`).join('')}</div>`);};
   const base=window.render;
-  window.render=()=>{base();dress();paint();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem('eb:pin')==='1');shut();};
+  window.render=()=>{base();dress();paint();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem('eb:sidebar-pin')==='1');shut();};
   document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
     if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);render();return;}
     if(e.target.closest('.dock-more-btn')){const show=!dockMore.classList.contains('open');shut();dockMore.classList.toggle('open',show);e.target.closest('.dock-more-btn').setAttribute('aria-expanded',String(show));return;}

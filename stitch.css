@@ -125,7 +125,7 @@
     }
 
     .sidebar-halo:hover,
-    .sidebar-halo:focus-within,
+    .sidebar-halo:has(:focus-visible),
     .sidebar-halo.pinned {
       border-color: var(--line-strong);
       box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -149,11 +149,12 @@
     }
 
     .sidebar-halo:hover .sidebar,
-    .sidebar-halo:focus-within .sidebar,
+    .sidebar-halo:has(:focus-visible) .sidebar,
     .sidebar-halo.pinned .sidebar {
       width: 276px;
       padding: 15px 13px 14px;
       align-items: stretch;
+      background: color-mix(in srgb, var(--surface-solid) 97%, transparent);
     }
 
     .brand-row {
@@ -168,7 +169,7 @@
     }
 
     .sidebar-halo:hover .brand-row,
-    .sidebar-halo:focus-within .brand-row,
+    .sidebar-halo:has(:focus-visible) .brand-row,
     .sidebar-halo.pinned .brand-row {
       flex-direction: row;
       padding: 2px 3px 10px;
@@ -255,31 +256,31 @@
     }
 
     .sidebar-halo:hover .brand-copy,
-    .sidebar-halo:focus-within .brand-copy,
+    .sidebar-halo:has(:focus-visible) .brand-copy,
     .sidebar-halo.pinned .brand-copy {
       display: flex;
     }
 
     .sidebar-halo:hover .collapse-btn,
-    .sidebar-halo:focus-within .collapse-btn,
+    .sidebar-halo:has(:focus-visible) .collapse-btn,
     .sidebar-halo.pinned .collapse-btn {
       display: grid;
     }
 
     .sidebar-halo:hover .side-label,
-    .sidebar-halo:focus-within .side-label,
+    .sidebar-halo:has(:focus-visible) .side-label,
     .sidebar-halo.pinned .side-label,
     .sidebar-halo:hover .verse-card,
-    .sidebar-halo:focus-within .verse-card,
+    .sidebar-halo:has(:focus-visible) .verse-card,
     .sidebar-halo.pinned .verse-card {
       display: flex;
     }
 
     .sidebar-halo:hover .nav-label,
-    .sidebar-halo:focus-within .nav-label,
+    .sidebar-halo:has(:focus-visible) .nav-label,
     .sidebar-halo.pinned .nav-label,
     .sidebar-halo:hover .status-text,
-    .sidebar-halo:focus-within .status-text,
+    .sidebar-halo:has(:focus-visible) .status-text,
     .sidebar-halo.pinned .status-text {
       display: block;
     }
@@ -297,7 +298,7 @@
     .side-nav::-webkit-scrollbar { display: none; }
 
     .sidebar-halo:hover .side-nav,
-    .sidebar-halo:focus-within .side-nav,
+    .sidebar-halo:has(:focus-visible) .side-nav,
     .sidebar-halo.pinned .side-nav {
       align-items: stretch;
     }
@@ -329,7 +330,7 @@
     }
 
     .sidebar-halo:hover .nav-button,
-    .sidebar-halo:focus-within .nav-button,
+    .sidebar-halo:has(:focus-visible) .nav-button,
     .sidebar-halo.pinned .nav-button {
       width: 100%;
       height: auto;
@@ -346,7 +347,7 @@
     }
 
     .sidebar-halo:hover .nav-button:hover,
-    .sidebar-halo:focus-within .nav-button:hover,
+    .sidebar-halo:has(:focus-visible) .nav-button:hover,
     .sidebar-halo.pinned .nav-button:hover {
       transform: translateX(4px);
     }
@@ -370,7 +371,7 @@
     }
 
     .sidebar-halo:hover .nav-button.active::before,
-    .sidebar-halo:focus-within .nav-button.active::before,
+    .sidebar-halo:has(:focus-visible) .nav-button.active::before,
     .sidebar-halo.pinned .nav-button.active::before {
       left: -1px;
       right: auto;
@@ -463,7 +464,7 @@
     }
 
     .sidebar-halo:hover .local-status,
-    .sidebar-halo:focus-within .local-status,
+    .sidebar-halo:has(:focus-visible) .local-status,
     .sidebar-halo.pinned .local-status {
       justify-content: flex-start;
       padding: 2px 8px;
@@ -1033,7 +1034,7 @@ body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-seri
 .header-quicklog button{border:0;background:transparent;color:var(--ink);text-align:left;padding:9px 10px;border-radius:10px;font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s ease,color .15s ease}
 .header-quicklog button:hover{background:var(--surface-2);color:var(--accent)}
 .header-quicklog .ms{font-size:18px;color:var(--accent)}
-.sidebar{min-height:calc(100vh - 52px);max-height:calc(100vh - 52px)}
+.sidebar{height:calc(100vh - 52px);min-height:0;max-height:calc(100vh - 52px)}
 .side-nav{overflow-y:auto}
 .ic,.side-nav .nav-icon{display:grid;place-items:center;width:20px;height:20px;flex:none}
 .ic:before,.side-nav .nav-icon:before{content:"";display:block;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
