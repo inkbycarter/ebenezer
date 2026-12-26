@@ -27,21 +27,73 @@
   };
   function lock(){
     if(!saved()||document.getElementById('lock'))return;
-    document.body.insertAdjacentHTML('beforeend',`<div id="lock"><div class="lock-halo"><form autocomplete="off"><div class="lock-medallion"><img src="logo.png" alt="Ebenezer"></div><div class="lock-kicker">1 SAMUEL 7:12</div><h2>Ebenezer is locked</h2><p class="lock-verse">Thus far the Lord has helped us.</p><div class="lock-occ-pill" id="lock-occ" hidden><span class="lock-occ-dot"></span><span id="lock-occ-text"></span></div>${pinCapsuleHTML('','unlock-code','Enter PIN')}<button class="btn">Unlock</button><p id="lock-msg" role="alert"></p><div class="lock-footer"><button type="button" class="link" data-forgot>Forgot PIN</button></div></form></div></div>`);
+    document.body.insertAdjacentHTML('beforeend',`<div id="lock"><div class="vault-shell"><form autocomplete="off"><div class="lock-medallion"><img src="logo.png" alt="Ebenezer"></div><div class="lock-kicker">1 SAMUEL 7:12</div><h2>Enter Passcode</h2><p class="lock-verse">Thus far the Lord has helped us.</p><div class="lock-occ-pill" id="lock-occ" hidden><span class="lock-occ-dot"></span><span id="lock-occ-text"></span></div><div class="vault-cells" id="vault-cells"><input id="vault-input" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore maxlength="8" aria-label="PIN"><div class="vault-cell is-active"></div><div class="vault-cell"></div><div class="vault-cell"></div><div class="vault-cell"></div></div><div class="vault-controls"><button type="button" class="vault-eye" id="vault-eye"><span class="ms" style="font-size:15px">visibility</span><span>Show digits</span></button></div><div class="vault-pad" id="vault-pad"><button type="button" class="vault-key" data-k="1">1</button><button type="button" class="vault-key" data-k="2">2</button><button type="button" class="vault-key" data-k="3">3</button><button type="button" class="vault-key" data-k="4">4</button><button type="button" class="vault-key" data-k="5">5</button><button type="button" class="vault-key" data-k="6">6</button><button type="button" class="vault-key" data-k="7">7</button><button type="button" class="vault-key" data-k="8">8</button><button type="button" class="vault-key" data-k="9">9</button><button type="button" class="vault-key vault-fn" data-k="clear">Clear</button><button type="button" class="vault-key" data-k="0">0</button><button type="button" class="vault-key vault-fn" data-k="back">⌫</button></div><button type="submit" class="btn vault-submit">Unlock</button><p id="lock-msg" role="alert"></p><div class="lock-footer"><button type="button" class="link" data-forgot>Forgot PIN</button></div></form></div></div>`);
     document.body.classList.add('locked');
-    const el=document.getElementById('lock'),cap=el.querySelector('.pin-capsule'),input=cap.querySelector('.pin-native');
-    wirePin(cap,'Enter PIN');input.focus();
-    el.querySelector('form').onsubmit=async e=>{
-      e.preventDefault();const p=saved();
-      if(await digest(p.salt+input.value)===p.hash){
-        cap.classList.add('is-success');
-        setTimeout(()=>{el.remove();document.body.classList.remove('locked');},180);
-      }else{
-        cap.classList.remove('is-error');void cap.offsetWidth;cap.classList.add('is-error');
-        el.querySelector('#lock-msg').textContent='Wrong PIN';
-        setTimeout(()=>{input.value='';cap._paint();input.focus();},300);
+    const el=document.getElementById('lock'),cellsRow=el.querySelector('#vault-cells'),input=el.querySelector('#vault-input'),eye=el.querySelector('#vault-eye'),msg=el.querySelector('#lock-msg');
+    let rev=false,busy=false;
+    const unlockSuccess=()=>{
+      if(busy)return;busy=true;
+      cellsRow.classList.add('is-success');
+      setTimeout(()=>{document.removeEventListener('keydown',onKey);el.remove();document.body.classList.remove('locked');},180);
+    };
+    const triggerError=()=>{
+      cellsRow.classList.remove('is-error');void cellsRow.offsetWidth;cellsRow.classList.add('is-error');
+      msg.textContent='Wrong PIN';
+      setTimeout(()=>{input.value='';paint();input.focus();},320);
+    };
+    const check=async(explicit)=>{
+      const p=saved();if(!p||busy)return;
+      const v=input.value;
+      if(await digest(p.salt+v)===p.hash){unlockSuccess();return true;}
+      if(explicit)triggerError();
+      return false;
+    };
+    const paint=()=>{
+      const v=input.value.replace(/\D/g,'').slice(0,8);if(input.value!==v)input.value=v;
+      cellsRow.classList.remove('is-error','is-success');
+      const count=Math.max(4,v.length);
+      while(cellsRow.querySelectorAll('.vault-cell').length<count){const d=document.createElement('div');d.className='vault-cell';cellsRow.appendChild(d);}
+      while(cellsRow.querySelectorAll('.vault-cell').length>count)cellsRow.lastElementChild.remove();
+      [...cellsRow.querySelectorAll('.vault-cell')].forEach((c,i)=>{
+        c.classList.toggle('is-active',i===Math.min(v.length,count-1));
+        c.classList.toggle('is-filled',i<v.length);
+        c.innerHTML=i<v.length?(rev?`<span class="vault-num">${v[i]}</span>`:'<span class="vault-orb"></span>'):'';
+      });
+      if(v.length>=4)check(false);
+    };
+    input.addEventListener('input',()=>{msg.textContent='';paint();});
+    cellsRow.addEventListener('click',()=>input.focus());
+    eye.addEventListener('click',e=>{
+      e.preventDefault();rev=!rev;input.type=rev?'text':'password';
+      eye.querySelector('.ms').textContent=rev?'visibility_off':'visibility';
+      eye.querySelector('span:last-child').textContent=rev?'Hide digits':'Show digits';
+      paint();input.focus();
+    });
+    el.querySelector('#vault-pad').addEventListener('click',e=>{
+      const b=e.target.closest('[data-k]');if(!b)return;
+      const k=b.dataset.k;
+      if(k==='clear')input.value='';
+      else if(k==='back')input.value=input.value.slice(0,-1);
+      else if(input.value.length<8)input.value+=k;
+      msg.textContent='';paint();
+    });
+    el.querySelector('form').onsubmit=e=>{e.preventDefault();check(true);};
+    const onKey=e=>{
+      if(!document.getElementById('lock'))return;
+      if(e.key>='0'&&e.key<='9'){
+        if(document.activeElement===input)return;
+        e.preventDefault();if(input.value.length<8){input.value+=e.key;msg.textContent='';paint();}
+      }else if(e.key==='Backspace'){
+        if(document.activeElement===input)return;
+        e.preventDefault();input.value=input.value.slice(0,-1);msg.textContent='';paint();
+      }else if(e.key==='Escape'){
+        input.value='';msg.textContent='';paint();
+      }else if(e.key==='Enter'){
+        e.preventDefault();check(true);
       }
     };
+    document.addEventListener('keydown',onKey);
+    input.focus();
     el.querySelector('[data-forgot]').onclick=()=>{if(!confirm('This erases Ebenezer data on THIS device and signs you out. Anything not synced or backed up is lost. Continue?'))return;Object.keys(localStorage).filter(k=>/^(eb:|ebenezer|sb-)/i.test(k)).forEach(k=>localStorage.removeItem(k));location.reload();};
   }
   let left=0;

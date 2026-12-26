@@ -267,6 +267,9 @@
       flex: none;
       width: 26px;
       height: 26px;
+      padding: 0;
+      margin: 0;
+      line-height: 0;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface-2);
@@ -274,6 +277,11 @@
       place-items: center;
       cursor: pointer;
       transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .collapse-btn svg {
+      display: block;
+      flex: none;
     }
 
     .collapse-btn:hover,
@@ -285,6 +293,7 @@
 
     .collapse-btn .material-symbols-outlined {
       font-size: 15px;
+      line-height: 1;
     }
 
     .side-label {
@@ -1423,9 +1432,9 @@ body.locked>.eb-fx-canvas{visibility:visible!important;z-index:998!important;poi
 .pin-capsule.is-success{border-color:var(--gold);box-shadow:inset 0 2px 8px rgba(0,0,0,.14),0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent)}
 @keyframes pin-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 @keyframes pip-pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-.pin-native{position:absolute;inset:0 46px 0 0;width:calc(100% - 46px);height:100%;margin:0;padding:0;border:0!important;background:transparent!important;color:transparent!important;caret-color:transparent!important;box-shadow:none!important;outline:none!important;font-size:16px;z-index:2;cursor:text;-webkit-text-security:disc}
+.pin-native,#lock .pin-capsule input.pin-native,#app .pin-capsule input.pin-native,:root[data-theme] .pin-capsule input.pin-native{position:absolute!important;inset:0 46px 0 0!important;width:calc(100% - 46px)!important;max-width:none!important;min-width:0!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:16px 0 0 16px!important;background:transparent!important;color:transparent!important;caret-color:transparent!important;box-shadow:none!important;outline:none!important;font-size:16px;z-index:2;cursor:text;-webkit-text-security:disc}
 .pin-native::selection{background:transparent;color:transparent}
-.pin-visual{flex:1;height:100%;padding:0 48px 0 18px;display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none;position:relative;z-index:1}
+.pin-visual{flex:1;width:100%;height:100%;padding:0 48px;display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none;position:relative;z-index:1}
 .pin-placeholder{font-size:13px;font-weight:500;letter-spacing:.02em;color:var(--muted);opacity:.85}
 .pin-pip{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 32%,#fff8e6,var(--accent) 70%);border:1px solid color-mix(in srgb,var(--gold) 55%,var(--accent));box-shadow:0 0 12px color-mix(in srgb,var(--accent) 55%,transparent);animation:pip-pop .2s cubic-bezier(.34,1.56,.64,1) both}
 .pin-tile{min-width:24px;height:30px;padding:0 6px;border-radius:8px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.12);animation:pip-pop .18s cubic-bezier(.34,1.56,.64,1) both}
@@ -1434,4 +1443,26 @@ body.locked>.eb-fx-canvas{visibility:visible!important;z-index:998!important;poi
 .settings-pin-capsule{margin-top:6px;max-width:320px;height:48px}
 #lock .btn{width:100%;max-width:none;height:46px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,#fff 10%,var(--accent)),var(--accent));color:var(--accent-ink);font-weight:600;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
 #lock .lock-footer{width:100%;display:flex;justify-content:center;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
+#lock .vault-shell{width:100%;max-width:390px;padding:10px 0;position:relative;z-index:2}
+#lock .vault-shell form{width:100%;max-width:390px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;background:transparent;border:0;box-shadow:none;padding:16px 12px}
+#lock .vault-cells{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px;cursor:text}
+#lock .vault-cells.is-error{animation:pin-shake .36s cubic-bezier(.36,.07,.19,.97) both}
+#lock .vault-cells.is-success .vault-cell{border-color:var(--gold)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent)!important}
+#lock #vault-input{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;z-index:2;cursor:text}
+#lock .vault-cell{width:54px;height:64px;border-radius:17px;background:var(--surface);border:1px solid var(--line-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);display:grid;place-items:center;transition:border-color .18s ease,box-shadow .18s ease,transform .15s ease}
+#lock .vault-cell.is-active{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent),0 12px 28px rgba(0,0,0,.24);transform:translateY(-2px)}
+#lock .vault-cell.is-filled{border-color:color-mix(in srgb,var(--gold) 55%,var(--line-strong))}
+#lock .vault-orb{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 32%,#fff8e6,var(--accent) 72%);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent);animation:pip-pop .18s cubic-bezier(.34,1.56,.64,1) both}
+#lock .vault-num{font-family:"Newsreader",Georgia,serif;font-size:26px;font-weight:600;color:var(--ink);animation:pip-pop .18s cubic-bezier(.34,1.56,.64,1) both}
+#lock .vault-controls{display:flex;align-items:center;justify-content:center;gap:12px}
+#lock .vault-eye{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:color .15s ease,border-color .15s ease}
+#lock .vault-eye:hover{color:var(--ink);border-color:var(--line-strong)}
+#lock .vault-pad{display:grid;grid-template-columns:repeat(3,62px);gap:10px;margin:4px 0}
+#lock .vault-key{width:62px;height:62px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:22px;font-weight:500;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .1s ease,background .15s ease,border-color .15s ease}
+#lock .vault-key:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+#lock .vault-key:active{transform:scale(.92)}
+#lock .vault-key.vault-fn{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);background:transparent;border-color:transparent;box-shadow:none}
+#lock .vault-key.vault-fn:hover{color:var(--ink);background:var(--surface)}
+#lock .vault-submit{max-width:210px;margin-top:2px}
+
 
