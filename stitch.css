@@ -1027,7 +1027,7 @@ body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-seri
 .sidebar{min-height:calc(100vh - 52px);max-height:calc(100vh - 52px)}
 .side-nav{overflow-y:auto}
 .sidebar .local-status~*,.sidebar-bottom #save-status~.verse-card{display:none}
-.ic:before,.side-nav .nav-icon:before{content:"";display:block;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.nav-svg{display:grid;place-items:center;width:20px;height:20px}
 .quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .action-btn{justify-content:center;min-width:0}
 .dock-anchor{display:none}
@@ -1331,43 +1331,37 @@ body.dock-away .dock-anchor{transform:translateY(140%)}
 .sidebar-halo:not(:hover):not(:focus-within):not(.pinned) .local-status{justify-content:center;padding:0}
 .ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:18px;line-height:1;display:inline-block;width:1em;overflow:hidden;white-space:nowrap}
 
+/* 8.4 Sidebar Quick Log + Semicircle Radial Menus */
+.sidebar-halo{overflow:visible}
+.sidebar-quick-btn{width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,0.14);background:var(--accent);color:var(--accent-ink);font-family:inherit;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;flex:none;margin:0 auto;transition:width .24s cubic-bezier(0.22,1,0.36,1),transform .18s ease,filter .18s ease;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 26%,transparent)}
+.sidebar-halo:hover .sidebar-quick-btn,.sidebar-halo:focus-within .sidebar-quick-btn,.sidebar-halo.pinned .sidebar-quick-btn{width:100%;padding:0 12px;justify-content:flex-start}
+.sidebar-quick-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.sidebar-quick-btn .ms{font-size:20px;transition:transform .18s ease;flex:none}
+.sidebar-quick-btn[aria-expanded="true"] .ms,.dock-plus[aria-expanded="true"] .ms{transform:rotate(45deg)}
+.dock-plus .ms{font-size:22px;transition:transform .18s ease}
+.sidebar-quick-label{display:none;white-space:nowrap}
+.sidebar-halo:hover .sidebar-quick-label,.sidebar-halo:focus-within .sidebar-quick-label,.sidebar-halo.pinned .sidebar-quick-label{display:inline}
 
-/* v8.3 targeted navigation and dashboard fixes */
-@media (min-width: 701px) {
-  .app-backdrop.sidebar-pinned { padding-left: 332px !important; }
-}
-@media (max-width: 700px) {
-  .app-backdrop.sidebar-pinned { padding-left: 10px !important; }
-}
-/* Dashboard symbols should be plain icons, not boxed badges. */
-#app .stat-badge {
-  width: auto !important;
-  height: auto !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-#app .stat-badge .ms { color: var(--accent); font-size: 18px; }
-/* Use the browser's real select popup for desktop navigation settings. */
-@media (min-width: 701px) {
-  #app #nav-layout {
-    appearance: auto !important;
-    -webkit-appearance: menulist !important;
-    cursor: pointer;
-  }
-}
-/* Keep the More panel above the dock and make its options clickable. */
-#mobile-nav.dock { position: relative; overflow: visible; }
-#mobile-nav .more-sheet {
-  z-index: 60;
-  max-height: min(55vh, 360px);
-  overflow-y: auto;
-  pointer-events: auto;
-}
-#mobile-nav .more-sheet[hidden] { display: none !important; }
-#mobile-nav [data-more] { position: relative; z-index: 61; cursor: pointer; }
-#mobile-nav .more-sheet button { width: 100%; min-width: 0; }
+.radial-menu{position:absolute;width:0;height:0;z-index:35;pointer-events:none}
+.radial-menu.open{pointer-events:auto}
+.dock-radial{bottom:42px;left:50%}
+.side-radial{left:calc(100% - 12px);bottom:68px}
+
+.radial-arc{position:absolute;opacity:0;transition:transform .28s cubic-bezier(0.22,1,0.36,1),opacity .22s ease;pointer-events:none}
+.dock-radial .radial-arc{left:50%;bottom:0;width:224px;height:112px;transform:translateX(-50%) scale(0.65);transform-origin:bottom center;border-radius:224px 224px 0 0;border:1px dashed color-mix(in srgb,var(--accent) 32%,var(--line));border-bottom:0;background:radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%)}
+.dock-radial.open .radial-arc{transform:translateX(-50%) scale(1);opacity:1}
+.side-radial .radial-arc{left:0;top:50%;width:96px;height:192px;transform:translateY(-50%) scale(0.65);transform-origin:left center;border-radius:0 192px 192px 0;border:1px dashed color-mix(in srgb,var(--accent) 34%,var(--line));border-left:0;background:radial-gradient(circle at 0% 50%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%)}
+.side-radial.open .radial-arc{transform:translateY(-50%) scale(1);opacity:1}
+
+.radial-item{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(0.35);opacity:0;border:0;background:transparent;color:var(--ink);font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:4px;transition:transform .32s cubic-bezier(0.34,1.56,0.64,1),opacity .22s ease;transition-delay:calc(var(--i,0) * 28ms)}
+.dock-radial .radial-item{flex-direction:column-reverse}
+.dock-radial.open .radial-item{transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px))) scale(1);opacity:1}
+.side-radial .radial-item{gap:6px}
+.side-radial.open .radial-item{transform:translate(calc(-20px + var(--tx,0px)),calc(-50% + var(--ty,0px))) scale(1);opacity:1}
+
+.radial-orb{width:42px;height:42px;border-radius:50%;background:var(--surface-solid);border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:var(--shadow);display:grid;place-items:center;color:var(--accent);flex:none;transition:transform .16s ease,background .16s ease,color .16s ease,border-color .16s ease}
+.radial-item:hover .radial-orb{transform:translateY(-2px) scale(1.08);background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.radial-orb .ms{font-size:18px}
+.radial-label{padding:2px 8px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);font-size:10px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.quick-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:700px){.quick-actions{gap:6px!important}.action-btn{white-space:normal;line-height:1.15;padding:9px 4px}}
