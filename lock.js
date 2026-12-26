@@ -108,13 +108,20 @@
     const note=n<1?`${1-n} day${n?'s':''} until 2027`:n<=365?`Reading day ${n} of 365`:String(y);
     $('#top-date').innerHTML=`<strong>${f({weekday:'short'})}, ${f({month:'short'})} ${day}</strong><i class="sep"></i><span>${note}</span>`;
     $('#year-bar').innerHTML=n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:'';
-    const [hi,line]=h>=5&&h<12?['Good morning','Start with the Word.']:h>=12&&h<17?['Good afternoon','One thing at a time.']:['Good evening','Slow down and look back gently.'];
-    $('#hello').innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${line}</span>`;};
+    const [hi]=h>=5&&h<12?['Good morning']:h>=12&&h<17?['Good afternoon']:['Good evening'];
+    const sectionNotes={'Today':'A little progress, made faithfully.','Spirituality':'Make room for the things that matter most.','Self-mastery':'Small choices. Steady discipline.','Academics':'Learn deeply. Build understanding.','Physical Growth':'Care for the body entrusted to you.','Personal Development':'Keep becoming, one deliberate step at a time.','Goals':'Keep your direction in sight.','Reviews':'Look back with honesty and grace.','Settings':'Shape your space and preferences.'};
+    const noteFor=sectionNotes[tab]||'A life lived with intention.';
+    $('#hello').innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${noteFor}</span>`;};
   const ms=n=>`<span class="ms ic" aria-hidden="true">${n}</span>`;
   const foot=side.querySelector('.sidebar-bottom'),st=foot?.querySelector('#save-status');
   if(st){foot.innerHTML='<div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>';foot.querySelector('#save-status').textContent=st.textContent;}
   const dress=()=>{
+    $('#app').dataset.section=String(tab||'Today').toLowerCase().replace(/[^a-z0-9]+/g,'-');
     side.querySelector('.side-nav [data-place="Settings"]')?.remove();
+    side.querySelectorAll('.side-nav .nav-section-label').forEach(n=>n.remove());
+    const sideNav=side.querySelector('.side-nav');
+    const addGroup=(place,label)=>{const target=sideNav.querySelector(`[data-place="${place}"]`);if(target)target.before(el('div','nav-section-label',label));};
+    addGroup('Today','OVERVIEW');addGroup('Spirituality','GROWTH');addGroup('Goals','REFLECTION');
     side.querySelectorAll('.side-nav .nav-button').forEach(b=>{const p=b.dataset.place;if(p)b.innerHTML=`<span class="nav-icon"></span><span class="nav-label">${p}</span>`;});
     const more=nav.querySelector('[data-more]'),sheet=nav.querySelector('.more-sheet');
     if(more&&sheet){const sm=nav.querySelector(':scope>[data-place="Self-mastery"]');if(sm){sheet.prepend(sm);if(sm.classList.contains('active'))more.classList.add('active');}
