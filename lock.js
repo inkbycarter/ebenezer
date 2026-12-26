@@ -133,7 +133,7 @@
 /* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
   const body=document.body;let open=false,timer;
-  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:sidebar-pin')==='1'));};
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:sidebar-pin')==='1'));document.documentElement.classList.remove('eb-init-locked','eb-init-bottom');};
   const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
   const side=document.querySelector('.sidebar');
   side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
