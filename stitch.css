@@ -1417,9 +1417,21 @@ body.locked>.eb-fx-canvas{visibility:visible!important;z-index:998!important;poi
 #lock .lock-verse{margin:0 0 6px;font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:15px;color:var(--muted)}
 #lock .lock-occ-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);font-size:11.5px;font-weight:500;color:var(--ink);margin-bottom:8px}
 #lock .lock-occ-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
-#lock input{width:100%;max-width:none;height:48px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font-size:19px;letter-spacing:.28em;text-align:center;box-shadow:inset 0 2px 6px rgba(0,0,0,.12)}
-#lock input::placeholder{font-size:13.5px;letter-spacing:.02em}
-#lock input:focus{outline:none;border-color:var(--accent);box-shadow:inset 0 2px 6px rgba(0,0,0,.1),0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.pin-capsule{position:relative;width:100%;display:flex;align-items:center;height:54px;border-radius:16px;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--surface-2) 86%,transparent);box-shadow:inset 0 2px 8px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.08);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.pin-capsule:focus-within{border-color:var(--accent);box-shadow:inset 0 2px 8px rgba(0,0,0,.18),0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pin-capsule.is-error{border-color:#d9534f;box-shadow:inset 0 2px 8px rgba(0,0,0,.18),0 0 0 3px rgba(217,83,79,.22);animation:pin-shake .38s cubic-bezier(.36,.07,.19,.97) both}
+.pin-capsule.is-success{border-color:var(--gold);box-shadow:inset 0 2px 8px rgba(0,0,0,.14),0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent)}
+@keyframes pin-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+@keyframes pip-pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.pin-native{position:absolute;inset:0 46px 0 0;width:calc(100% - 46px);height:100%;margin:0;padding:0;border:0!important;background:transparent!important;color:transparent!important;caret-color:transparent!important;box-shadow:none!important;outline:none!important;font-size:16px;z-index:2;cursor:text;-webkit-text-security:disc}
+.pin-native::selection{background:transparent;color:transparent}
+.pin-visual{flex:1;height:100%;padding:0 48px 0 18px;display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none;position:relative;z-index:1}
+.pin-placeholder{font-size:13px;font-weight:500;letter-spacing:.02em;color:var(--muted);opacity:.85}
+.pin-pip{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 32%,#fff8e6,var(--accent) 70%);border:1px solid color-mix(in srgb,var(--gold) 55%,var(--accent));box-shadow:0 0 12px color-mix(in srgb,var(--accent) 55%,transparent);animation:pip-pop .2s cubic-bezier(.34,1.56,.64,1) both}
+.pin-tile{min-width:24px;height:30px;padding:0 6px;border-radius:8px;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.12);animation:pip-pop .18s cubic-bezier(.34,1.56,.64,1) both}
+.pin-eye{position:absolute;right:10px;z-index:3;width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;transition:color .15s ease,background .15s ease}
+.pin-eye:hover{color:var(--ink);background:var(--halo)}
+.settings-pin-capsule{margin-top:6px;max-width:320px;height:48px}
 #lock .btn{width:100%;max-width:none;height:46px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,#fff 10%,var(--accent)),var(--accent));color:var(--accent-ink);font-weight:600;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
 #lock .lock-footer{width:100%;display:flex;justify-content:center;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
 
