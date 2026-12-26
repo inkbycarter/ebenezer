@@ -113,6 +113,12 @@
       --gold: #e5a8b8;
       --hero-bg: linear-gradient(125deg, #3b1526 0%, #61223e 62%, #8a355b 110%);
     }
+    :root[data-occasion="valentine"] .content-card,
+    :root[data-occasion="valentine"] .stat-card,
+    :root[data-occasion="valentine"] .island {
+      border-color: color-mix(in srgb, #e5a8b8 28%, var(--line));
+      box-shadow: 0 14px 36px rgba(158, 59, 92, 0.12), inset 0 1px 0 rgba(255, 224, 232, 0.16);
+    }
 
     
     .app-backdrop {
@@ -1398,4 +1404,22 @@ body.dock-away .dock-anchor{transform:translateY(140%)}
 /* 8.5 Seasonal, Holiday & Birthday Celebrations (Canvas) */
 .eb-fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1}
 @media(prefers-reduced-motion:reduce){.eb-fx-canvas{display:none!important}}
+
+/* 8.6 Redesigned Frosted-Glass Lock Screen + Live Background Animations */
+body.locked>.eb-fx-canvas{visibility:visible!important;z-index:998!important;pointer-events:none}
+#lock{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(ellipse 72% 48% at 50% -4%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 68%),radial-gradient(ellipse 46% 38% at 14% 88%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%),radial-gradient(ellipse 46% 38% at 86% 84%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 70%)}
+#lock .lock-halo{position:relative;width:min(420px,100%);padding:8px;border-radius:34px;background:var(--halo);border:1px solid var(--line-strong);box-shadow:0 32px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%)}
+#lock form{width:100%;max-width:none;padding:34px 28px 24px;border-radius:26px;background:var(--surface);background-image:radial-gradient(120% 65% at 50% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 65%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+#lock .lock-medallion{width:64px;height:64px;border-radius:18px;padding:5px;background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 32%,var(--surface-solid)),color-mix(in srgb,var(--gold) 20%,var(--surface-2)));border:1px solid color-mix(in srgb,var(--gold) 34%,var(--line-strong));box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22);margin-bottom:4px;display:grid;place-items:center}
+#lock .lock-medallion img{width:100%;height:100%;border-radius:13px;object-fit:cover;display:block}
+#lock .lock-kicker{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+#lock h2{margin:0;font-family:"Newsreader",Georgia,serif;font-size:30px;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+#lock .lock-verse{margin:0 0 6px;font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:15px;color:var(--muted)}
+#lock .lock-occ-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);font-size:11.5px;font-weight:500;color:var(--ink);margin-bottom:8px}
+#lock .lock-occ-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+#lock input{width:100%;max-width:none;height:48px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font-size:19px;letter-spacing:.28em;text-align:center;box-shadow:inset 0 2px 6px rgba(0,0,0,.12)}
+#lock input::placeholder{font-size:13.5px;letter-spacing:.02em}
+#lock input:focus{outline:none;border-color:var(--accent);box-shadow:inset 0 2px 6px rgba(0,0,0,.1),0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+#lock .btn{width:100%;max-width:none;height:46px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,#fff 10%,var(--accent)),var(--accent));color:var(--accent-ink);font-weight:600;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
+#lock .lock-footer{width:100%;display:flex;justify-content:center;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
 
