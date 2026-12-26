@@ -79,6 +79,41 @@
       --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
+    :root:root[data-theme="light"][data-occasion="valentine"] {
+      --bg: #fdf4f6;
+      --surface: rgba(255, 250, 252, 0.9);
+      --surface-solid: #fffbfc;
+      --surface-2: #f7e9ee;
+      --accent: #9e3b5c;
+      --accent-soft: #fae6ec;
+      --gold: #c97a8e;
+      --hero-bg: linear-gradient(125deg, #5e1d35 0%, #8c2f50 58%, #b85676 115%);
+    }
+
+    :root:root[data-theme="cool"][data-occasion="valentine"] {
+      --bg: #120d17;
+      --surface: rgba(28, 19, 34, 0.84);
+      --surface-solid: #1c1322;
+      --surface-2: #281b30;
+      --accent: #eb8ca8;
+      --accent-ink: #1a0b12;
+      --accent-soft: rgba(235, 140, 168, 0.16);
+      --gold: #e5a8b8;
+      --hero-bg: linear-gradient(125deg, #381426 0%, #5c203e 62%, #823158 110%);
+    }
+
+    :root:root[data-theme="dark"][data-occasion="valentine"] {
+      --bg: #140d12;
+      --surface: rgba(28, 18, 25, 0.84);
+      --surface-solid: #1c1219;
+      --surface-2: #291a24;
+      --accent: #e88da8;
+      --accent-ink: #170a10;
+      --accent-soft: rgba(232, 141, 168, 0.16);
+      --gold: #e5a8b8;
+      --hero-bg: linear-gradient(125deg, #3b1526 0%, #61223e 62%, #8a355b 110%);
+    }
+
     
     .app-backdrop {
       position: relative;
@@ -1359,3 +1394,8 @@ body.dock-away .dock-anchor{transform:translateY(140%)}
 .radial-label{padding:2px 8px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--line);font-size:10px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
 .quick-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
 @media(max-width:700px){.quick-actions{gap:6px!important}.action-btn{white-space:normal;line-height:1.15;padding:9px 4px}}
+
+/* 8.5 Seasonal, Holiday & Birthday Celebrations (Canvas) */
+.eb-fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1}
+@media(prefers-reduced-motion:reduce){.eb-fx-canvas{display:none!important}}
+
