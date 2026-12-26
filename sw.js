@@ -1,4 +1,4 @@
-const CACHE='ebenezer-shell-v34';
+const CACHE='ebenezer-shell-v35';
 const FILES=['./','./index.html','./styles.css','./stitch.css','./app.js','./enhancements.js','./cloud.js','./lock.js','./logo.png','./mark-light.png','./mark-dark.png','./favicon.png','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
