@@ -577,3 +577,11 @@
   document.documentElement.classList.add('eb-ready');
   document.documentElement.classList.remove('eb-init-locked','eb-init-bottom');
 })();
+
+/* Lock screen: grow to fill the window without needing to scroll. */
+(() => {
+  const fit=()=>{const h=document.querySelector('#lock .vault-shell');if(!h)return;h.style.zoom=1;
+    const z=Math.min((innerHeight-32)/h.offsetHeight,(innerWidth-24)/h.offsetWidth,1.6);h.style.zoom=Math.max(1,z);};
+  new MutationObserver(fit).observe(document.body,{childList:true});
+  addEventListener('resize',fit);document.fonts?.ready.then(fit);fit();
+})();
