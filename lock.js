@@ -1,6 +1,7 @@
 /* Device PIN lock (never synced) and phone navigation. */
 (() => {
   const KEY='eb:pin';
+  const SIDEBAR_PIN_KEY='eb:sidebar-pinned';
   const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
   const digest=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
   function lock(){
@@ -27,10 +28,10 @@
     if(tab==='Settings')document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card"><h2>PIN lock</h2><p class="sub">For this device only. It locks on opening and after a minute away. It stops casual snooping, not a determined person.</p><label>${saved()?'Current or new PIN':'New PIN'} (4 to 8 digits)<input type="text" class="pin-mask" id="pin-new" name="new-code" inputmode="numeric" autocomplete="off" data-lpignore="true" data-1p-ignore maxlength="8"></label><div class="form-actions"><button class="btn" data-pin="set">${saved()?'Change PIN':'Turn on'}</button>${saved()?'<button class="btn secondary" data-pin="off">Turn off (enter PIN)</button>':''}</div></section>`);
   };
   addEventListener('click',async e=>{
-    if(more&&!e.target.closest('#mobile-nav')){more=false;document.querySelector('.more-sheet').hidden=true;paintMore();}
+    if(more&&!e.target.closest('#mobile-nav')){more=false;const sheet=document.querySelector('#mobile-nav .more-sheet');if(sheet)sheet.hidden=true;paintMore();}
     const b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-more')){more=!more;document.querySelector('.more-sheet').hidden=!more;paintMore();return;}
-    if(b.dataset.place&&more){more=false;document.querySelector('.more-sheet').hidden=true;paintMore();}
+    if(b.hasAttribute('data-more')){more=!more;const sheet=document.querySelector('#mobile-nav .more-sheet');if(sheet)sheet.hidden=!more;paintMore();return;}
+    if(b.dataset.place&&more){more=false;const sheet=document.querySelector('#mobile-nav .more-sheet');if(sheet)sheet.hidden=true;paintMore();}
     
     if(!b.dataset.pin)return;
     const v=document.getElementById('pin-new').value,p=saved();
@@ -45,7 +46,7 @@
 /* Desktop navigation: icon rail that opens on hover, or a bottom bar. */
 (() => {
   const body=document.body;let open=false,timer;
-  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:pin')==='1'));};
+  const apply=()=>{const bottom=localStorage.getItem('eb:layout')==='bottom';body.classList.toggle('nav-bottom',bottom);body.classList.remove('nav-closed');body.classList.toggle('docked',bottom||matchMedia('(max-width:700px)').matches);body.classList.toggle('rail-open',!bottom&&(open||localStorage.getItem('eb:sidebar-pinned')==='1'));};
   const set=(v,wait)=>{clearTimeout(timer);timer=setTimeout(()=>{open=v;apply();},wait);};
   const side=document.querySelector('.sidebar');
   side.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true,90);});
@@ -91,8 +92,8 @@
   const halo=el('div','sidebar-halo');side.before(halo);halo.appendChild(side);
   const brand=side.querySelector('.brand'),row=el('div','brand-row');brand.before(row);row.appendChild(brand);
   brand.innerHTML='<span class="brand-mark"></span><span class="brand-copy"><strong>Ebenezer</strong><small>THUS FAR, THE LORD HAS HELPED US</small></span>';
-  const pin=el('button','collapse-btn','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>');pin.type='button';pin.title='Pin sidebar open';row.appendChild(pin);
-  const setPin=v=>{localStorage.setItem('eb:pin',v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=document.body.classList.contains('nav-bottom');};
+  const pin=el('button','collapse-btn','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>');pin.type='button';pin.title='Pin sidebar open';pin.setAttribute('aria-label','Pin sidebar open');pin.setAttribute('aria-pressed','false');row.appendChild(pin);
+  const setPin=v=>{localStorage.setItem(SIDEBAR_PIN_KEY,v?'1':'0');halo.classList.toggle('pinned',v);shell.classList.toggle('sidebar-pinned',v&&!document.body.classList.contains('docked'));halo.hidden=document.body.classList.contains('nav-bottom');pin.setAttribute('aria-pressed',String(v));pin.title=v?'Unpin sidebar':'Pin sidebar open';};
   pin.onclick=()=>{setPin(!halo.classList.contains('pinned'));pin.blur();};
   const wrap=el('div','island-wrap');bar.before(wrap);wrap.appendChild(bar);bar.className='topbar island';
   bar.innerHTML='<div class="island-main"><div class="island-left"><div class="cairn-badge"><img src="logo.png" alt="" width="26" height="26"></div><div class="greeting-text" id="hello"></div></div><div class="island-right"><div class="date-words" id="top-date"></div><button type="button" class="who" id="me" aria-expanded="false"></button></div></div><div class="year-line-wrap" id="year-bar"></div>';
@@ -112,7 +113,7 @@
     $('#hello').innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${line}</span>`;};
   const ms=n=>`<span class="ms ic" aria-hidden="true">${n}</span>`;
   const foot=side.querySelector('.sidebar-bottom'),st=foot?.querySelector('#save-status');
-  if(st){foot.innerHTML='<div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>';foot.querySelector('#save-status').textContent=st.textContent;}
+  if(foot){const savedText=st?.textContent||'Saved on this device';foot.innerHTML='<div class="verse-card"><span class="verse-kicker">A SAMUEL REMINDER</span><p>“Thus far the Lord has helped us.”</p><small>1 Samuel 7:12</small></div><div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>';foot.querySelector('#save-status').textContent=savedText;}
   const dress=()=>{
     side.querySelector('.side-nav [data-place="Settings"]')?.remove();
     side.querySelectorAll('.side-nav .nav-button').forEach(b=>{const p=b.dataset.place;if(p)b.innerHTML=`<span class="nav-icon"></span><span class="nav-label">${p}</span>`;});
@@ -129,7 +130,7 @@
     const head=$('.page-heading'),now=document.documentElement.dataset.theme||'light';
     if(head&&!head.querySelector('.theme-pills'))head.insertAdjacentHTML('beforeend',`<div class="theme-pills">${themes.map(([v,n])=>`<button type="button" class="theme-pill${v===now?' active':''}" data-settheme="${v}">${n}</button>`).join('')}</div>`);};
   const base=window.render;
-  window.render=()=>{base();dress();paint();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem('eb:pin')==='1');shut();};
+  window.render=()=>{base();dress();paint();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem(SIDEBAR_PIN_KEY)==='1');shut();};
   document.addEventListener('click',e=>{const t=e.target.closest('[data-settheme]');
     if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);render();return;}
     if(e.target.closest('.plus')){const show=quick.hidden;shut();quick.hidden=!show;return;}

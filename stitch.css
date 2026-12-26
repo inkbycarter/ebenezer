@@ -1330,3 +1330,44 @@ body.dock-away .dock-anchor{transform:translateY(140%)}
 .sidebar-halo:not(:hover):not(:focus-within):not(.pinned) .status-text{display:none!important}
 .sidebar-halo:not(:hover):not(:focus-within):not(.pinned) .local-status{justify-content:center;padding:0}
 .ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:18px;line-height:1;display:inline-block;width:1em;overflow:hidden;white-space:nowrap}
+
+
+/* v8.3 targeted navigation and dashboard fixes */
+@media (min-width: 701px) {
+  .app-backdrop.sidebar-pinned { padding-left: 332px !important; }
+}
+@media (max-width: 700px) {
+  .app-backdrop.sidebar-pinned { padding-left: 10px !important; }
+}
+/* Dashboard symbols should be plain icons, not boxed badges. */
+#app .stat-badge {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#app .stat-badge .ms { color: var(--accent); font-size: 18px; }
+/* Use the browser's real select popup for desktop navigation settings. */
+@media (min-width: 701px) {
+  #app #nav-layout {
+    appearance: auto !important;
+    -webkit-appearance: menulist !important;
+    cursor: pointer;
+  }
+}
+/* Keep the More panel above the dock and make its options clickable. */
+#mobile-nav.dock { position: relative; overflow: visible; }
+#mobile-nav .more-sheet {
+  z-index: 60;
+  max-height: min(55vh, 360px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+#mobile-nav .more-sheet[hidden] { display: none !important; }
+#mobile-nav [data-more] { position: relative; z-index: 61; cursor: pointer; }
+#mobile-nav .more-sheet button { width: 100%; min-width: 0; }
