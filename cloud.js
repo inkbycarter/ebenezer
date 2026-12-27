@@ -6,6 +6,7 @@
   let lastSync = '', lastError = '', signOutError = '', signOutBusy = false;
   let client = null, user = null, meta = read(MK), timer = null, busy = false, again = false;
   let status = 'Saved on this device · sign in to sync';
+  if (!localStorage.getItem('eb:auth-mode') && localStorage.getItem('eb:pin')) localStorage.setItem('eb:auth-mode', 'offline');
 
   // Auth gate state
   let authScreen = 'welcome'; // 'welcome' | 'signup' | 'signin' | 'check-email' | 'offline' | 'reset'
@@ -264,15 +265,21 @@
 
   const signedIn = u => {
     const owner = localStorage.getItem('eb:sync:owner');
-    if (owner && owner !== u.id) { db = {}; meta = {}; localStorage.setItem(RK, '{}'); localStorage.removeItem(MK); }
+    if (owner && owner !== u.id) { db = {}; meta = {}; localStorage.setItem(RK, '{}'); localStorage.removeItem(MK); localStorage.removeItem('eb:display-name'); }
     localStorage.setItem('eb:sync:owner', u.id);
     localStorage.setItem('eb:auth-mode', 'signed-in');
-    const metaName = u.user_metadata?.name;
-    if (metaName) setProfileName(metaName);
     user = u;
     closeAuth();
     render();
-    sync();
+    sync().then(ok => {
+      if (!ok) return;
+      const saved = db.profile?.[0]?.displayName;
+      const n = saved || u.user_metadata?.name || u.user_metadata?.display_name;
+      if (!n) return;
+      if (saved) localStorage.setItem('eb:display-name', saved);
+      else { setProfileName(n); window.save(); }
+      render();
+    });
   };
 
   const back = () => location.origin + location.pathname;
@@ -312,7 +319,7 @@
         const res = await client.auth.signUp({ email, password, options: { emailRedirectTo: back(), data: { name } } });
         if (res.error) { authError = friendlyErr(res.error); }
         else if (!res.data.session) { pendingEmail = email; authScreen = 'check-email'; }
-        else { setProfileName(name); signedIn(res.data.session.user); return; }
+        else { signedIn(res.data.session.user); return; }
       } else if (mode === 'signin') {
         const email = String(data.email || '').trim();
         const password = String(data.password || '');
@@ -380,7 +387,9 @@
       signOutBusy = true;
       signOutError = '';
       render();
-      const ok = await sync();
+      while (busy) await new Promise(r => setTimeout(r, 200));
+      let ok = await sync();
+      if (ok) { scan(); ok = !Object.values(meta).some(m => m.p); }
       signOutBusy = false;
       if (!ok) {
         signOutError = 'Could not sync your latest entries before signing out. Your data is still safe on this device. Check your connection and try again.';
@@ -394,7 +403,7 @@
       signOutError = '';
       db = {};
       meta = {};
-      ['eb:v2:local:records', 'eb:sync:meta', 'eb:sync:owner', 'eb:auth-mode', 'eb:display-name', 'eb:pin'].forEach(k => localStorage.removeItem(k));
+      ['eb:v2:local:records', 'eb:sync:meta', 'eb:sync:owner', 'eb:auth-mode', 'eb:display-name', 'eb:pin', 'eb:local'].forEach(k => localStorage.removeItem(k));
       show('Saved on this device · sign in to sync');
       openAuth('signin');
       render();
@@ -406,7 +415,7 @@
     scan();
     const mode = localStorage.getItem('eb:auth-mode');
     if (!cfg?.url || !cfg?.key || !window.supabase?.createClient) {
-      if (mode === 'offline') { closeAuth(); render(); }
+      if (mode === 'offline' || mode === 'signed-in') { closeAuth(); render(); }
       else { openAuth('welcome'); render(); }
       return;
     }
@@ -423,7 +432,7 @@
     if (session?.user?.is_anonymous) await client.auth.signOut();
     if (session?.user && !session.user.is_anonymous) {
       signedIn(session.user);
-    } else if (mode === 'offline') {
+    } else if (mode === 'offline' || (mode === 'signed-in' && !navigator.onLine)) {
       closeAuth();
       render();
     } else {
