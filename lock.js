@@ -212,7 +212,8 @@
   const dockMore=el('div','radial-menu dock-radial',moreRadialHTML());dockMore.id='dockMoreMenu';dockMore.setAttribute('role','menu');dockMore.setAttribute('aria-label','More pages');anchor.prepend(dockMore);
   const themes=[['light','Warm Light'],['cool','Cool Dark'],['dark','Forest Green']];
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const name=()=>(all('profile')[0]||{}).displayName||'Carter';
+  const name=()=>(all('profile')[0]||{}).displayName||'';
+  const after=()=>name()?`, ${esc(name())}`:'';
   const easterOf=Y=>{const a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451);return Date.UTC(Y,Math.floor((h+l-7*mm+114)/31)-1,((h+l-7*mm+114)%31)+1);};
   const detectOccasion=(y,m,day)=>{
     const bday=localStorage.getItem('eb:birthday')||'';
@@ -517,8 +518,8 @@
     const occ=detectOccasion(y,m,day);lastOcc=occ;syncFx(occ);
     const lp=$('#lock-occ'),lt=$('#lock-occ-text');if(lp&&lt){lt.textContent=occ.isHoliday?`${occ.label} · ${occ.line}`:`${occ.label} · ${f({weekday:'short'})}, ${f({month:'short'})} ${day}`;lp.hidden=false;}
     const [hi,line]=h>=5&&h<12?['Good morning','Start with the Word.']:h>=12&&h<17?['Good afternoon','One thing at a time.']:['Good evening','Slow down and look back gently.'];
-    if(occ.isBirthday)$('#hello').innerHTML=`<strong>Happy Birthday, ${esc(name())}!</strong><span>${occ.line}</span>`;
-    else $('#hello').innerHTML=`<strong>${hi}, ${esc(name())}</strong><span>${occ.isHoliday?`${occ.label} · ${occ.line}`:line}</span>`;};
+    if(occ.isBirthday)$('#hello').innerHTML=`<strong>Happy Birthday${after()}!</strong><span>${occ.line}</span>`;
+    else $('#hello').innerHTML=`<strong>${hi}${after()}</strong><span>${occ.isHoliday?`${occ.label} · ${occ.line}`:line}</span>`;};
   const ms=n=>`<span class="ms" aria-hidden="true">${n}</span>`;
   const foot=side.querySelector('.sidebar-bottom'),st=foot?.querySelector('#save-status'),verse=foot?.querySelector('.verse-card');
   if(st){const statusText=st.textContent;const verseHTML=verse?verse.outerHTML:'<div class="verse-card"><span class="verse-kicker">A SAMUEL REMINDER</span><p>“Thus far the Lord has helped us.”</p><small>1 Samuel 7:12</small></div>';foot.innerHTML=`${verseHTML}<div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>`;foot.querySelector('#save-status').textContent=statusText;}
@@ -559,7 +560,7 @@
     const head=$('.page-heading'),now=document.documentElement.dataset.theme||'light';
     if(head&&!head.querySelector('.theme-pills'))head.insertAdjacentHTML('beforeend',`<div class="theme-pills">${themes.map(([v,n])=>`<button type="button" class="theme-pill${v===now?' active':''}" data-settheme="${v}">${n}</button>`).join('')}</div>`);};
   const base=window.render;
-  window.render=()=>{base();paint();dress();$('#me').textContent=name()[0].toUpperCase();setPin(localStorage.getItem('eb:sidebar-pin')==='1');shut();};
+  window.render=()=>{base();paint();dress();$('#me').textContent=(name()[0]||'•').toUpperCase();setPin(localStorage.getItem('eb:sidebar-pin')==='1');shut();};
   document.addEventListener('change',e=>{
     if(e.target.id==='eb-birthday'){if(e.target.value)localStorage.setItem('eb:birthday',e.target.value);else localStorage.removeItem('eb:birthday');paint();render();toast(e.target.value?'Birthday saved':'Birthday cleared');}
     if(e.target.id==='eb-fx'){localStorage.setItem('eb:fx',e.target.value);paint();toast(e.target.value==='off'?'Animations off':'Animations on');}
@@ -568,7 +569,7 @@
     if(t){document.documentElement.dataset.theme=t.dataset.settheme;localStorage.setItem('eb:theme',t.dataset.settheme);render();return;}
     if(e.target.closest('.dock-more-btn')){const show=!dockMore.classList.contains('open');shut();dockMore.classList.toggle('open',show);e.target.closest('.dock-more-btn').setAttribute('aria-expanded',String(show));return;}
     if(e.target.closest('#headerPlusBtn')){const show=headerQuick.hidden;shut();headerQuick.hidden=!show;$('#headerPlusBtn').setAttribute('aria-expanded','show'===String(show)?'true':String(show));return;}
-    if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){menu.innerHTML=`<div class="me-menu-label">${esc(name())}</div><button type="button" data-place="Settings">Account and settings</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button>`;menu.hidden=false;$('#me').setAttribute('aria-expanded','true');}return;}
+    if(e.target.closest('#me')){const show=menu.hidden;shut();if(show){menu.innerHTML=`<div class="me-menu-label">${esc(name()||'Your account')}</div><button type="button" data-place="Settings">Account and settings</button><button type="button" data-go="Spirituality|bible">Reading plan</button><button type="button" data-action="export">Export backup</button>`;menu.hidden=false;$('#me').setAttribute('aria-expanded','true');}return;}
     if(!e.target.closest('.me-menu,.header-quicklog,.radial-menu')||e.target.closest('[data-action],[data-go]'))shut();});
   addEventListener('keydown',e=>{if(e.key==='Escape')shut();});
   matchMedia('(max-width:700px)').addEventListener('change',e=>{document.body.classList.toggle('docked',e.matches||document.body.classList.contains('nav-bottom'));render();});

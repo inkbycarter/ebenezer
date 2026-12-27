@@ -43,16 +43,21 @@
   const baseRender=window.render;
   window.render=()=>{baseRender();show();if(tab!=='Settings')return;
     const body=user?`<p class="sub">Signed in as ${esc(user.email)}.</p><p class="sub">Last synced: ${lastSync||'not yet'}${lastError?' · Error: '+esc(lastError):''}</p><div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out">Sign out</button></div>`
-    :`<form id="auth-form" class="record-form"><div class="form-grid"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password (8 characters or more)<input name="password" type="password" minlength="8" autocomplete="current-password" required></label></div><div class="form-actions"><button class="btn" value="in">Sign in</button><button class="btn secondary" value="up">Create account</button><button class="btn secondary" type="button" data-auth="reset">Forgot password</button></div></form>`;
+    :`<form id="auth-form" class="record-form"><div class="form-grid"><label>Your name (new accounts only)<input name="displayName" autocomplete="nickname" maxlength="40"></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password (8 characters or more)<input name="password" type="password" minlength="8" autocomplete="current-password" required></label></div><div class="form-actions"><button class="btn" value="in">Sign in</button><button class="btn secondary" value="up">Create account</button><button class="btn secondary" type="button" data-auth="reset">Forgot password</button></div></form>`;
     (document.querySelector('#app .page-heading'))?.insertAdjacentHTML('afterend',`<section class="content-card"><h2>Account and sync</h2>${client?body:'<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);};
   const signedIn=u=>{
     const owner=localStorage.getItem('eb:sync:owner');
     if(owner&&owner!==u.id){db={};meta={};localStorage.setItem(RK,'{}');localStorage.removeItem(MK);}
-    localStorage.setItem('eb:sync:owner',u.id);user=u;render();sync();};
+    localStorage.setItem('eb:sync:owner',u.id);user=u;render();sync().then(()=>useSignupName(u));};
+  // Runs after the first sync so a name already saved in the cloud is never replaced.
+  const useSignupName=u=>{const n=u.user_metadata?.display_name,p=db.profile?.[0]||{};
+    if(!n||p.displayName||lastError)return;
+    db.profile=[{...p,id:p.id||uid(),displayName:n}];window.save();render();};
   const back=()=>location.origin+location.pathname;
   document.addEventListener('submit',async e=>{if(e.target.id!=='auth-form')return;e.preventDefault();
-    const creds=Object.fromEntries(new FormData(e.target));
-    const res=e.submitter?.value==='up'?await client.auth.signUp({...creds,options:{emailRedirectTo:back()}}):await client.auth.signInWithPassword(creds);
+    const {displayName='',...creds}=Object.fromEntries(new FormData(e.target)),newName=displayName.trim();
+    if(e.submitter?.value==='up'&&!newName){toast('Type your name first.');return;}
+    const res=e.submitter?.value==='up'?await client.auth.signUp({...creds,options:{emailRedirectTo:back(),data:{display_name:newName}}}):await client.auth.signInWithPassword(creds);
     if(res.error)toast(res.error.message);else if(!res.data.session)toast('Check your email to confirm, then sign in.');else signedIn(res.data.session.user);});
   document.addEventListener('click',async e=>{const a=e.target.closest('button')?.dataset.auth;if(!a)return;
     if(a==='sync')sync();
