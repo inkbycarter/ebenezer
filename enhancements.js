@@ -400,7 +400,7 @@ render=function(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {place,go,quick}=b.dataset;if(!place&&!go&&!quick)return;e.stopImmediatePropagation();activeEdit=null;
  if(place){const p=PLACES.find(x=>x[0]===place);tab=p[2];if(p[3])sub=p[3][0][1];}
  else{[tab,sub]=(go||quick).split('|');if(quick)activeEdit={k:sub,id:null};}
- render();if(quick)$('.record-form[data-record]')?.scrollIntoView({block:'start'});else scrollTo(0,0);},true);
+ render();scrollTo(0,0);},true);
 render();
 
 // Daily struggle log

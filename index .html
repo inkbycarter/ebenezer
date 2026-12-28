@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="A personal command centre for faith, discipline, learning and intentional growth.">
+  <title>Ebenezer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png?v=7">
+  <link rel="icon" type="image/png" href="favicon.png?v=8.4">
+  <link rel="stylesheet" href="styles.css?v=8.3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+  <link rel="stylesheet" href="stitch.css?v=8.5.4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=add,arrow_back,auto_stories,check_circle,cloud_off,directions_run,edit_note,error,fitness_center,lock_reset,mail,menu_book,push_pin,sync_problem,timer,visibility,visibility_off,wifi_off">
+  <style>html.eb-init-locked .app-shell,html.eb-init-auth .app-shell,html.eb-init-locked .sidebar,html.eb-init-auth .sidebar,html.eb-init-bottom .sidebar{display:none!important;opacity:0!important;visibility:hidden!important}html:not(.eb-ready) .sidebar{opacity:0!important;visibility:hidden!important}</style>
+  <script>(()=>{try{const r=document.documentElement;if(localStorage.getItem('eb:layout')==='bottom')r.classList.add('eb-init-bottom');const p=JSON.parse(localStorage.getItem('eb:pin')||'null');if(p&&p.salt&&p.hash)r.classList.add('eb-init-locked');const m=localStorage.getItem('eb:auth-mode');if(m!=='signed-in'&&m!=='offline')r.classList.add('eb-init-auth');}catch{}})();</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Ebenezer home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-copy"><strong>Ebenezer</strong><small>THUS FAR, THE LORD HAS HELPED US</small></span>
+      </a>
+      <div class="side-label">PLACES</div>
+      <nav id="nav" class="side-nav" aria-label="Main navigation"></nav>
+      <div class="sidebar-bottom">
+        <div class="verse-card">
+          <span class="verse-kicker">A SAMUEL REMINDER</span>
+          <p>“Thus far the Lord has helped us.”</p>
+          <small>1 Samuel 7:12</small>
+        </div>
+        <div class="local-status"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true"></span><strong>Ebenezer</strong></div>
+        <div class="topbar-date" id="top-date"></div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="today-button" type="button" title="Go to today" aria-label="Go to today">⌂</button>
+          <div class="avatar" aria-label="Ebenezer">✧</div>
+        </div>
+      </header>
+      <div id="app" class="page-content" aria-live="polite">
+        <div class="loading-state"><span class="loader"></span><p>Preparing your space…</p></div>
+      </div>
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation"></nav>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="config.js"></script>
+  <script src="app.js?v=8.3" defer></script>
+  <script src="enhancements.js?v=8.5.6" defer></script>
+  <script src="cloud.js?v=8.5.5" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script src="lock.js?v=8.5.5" defer></script>
+</body>
+</html>
