@@ -216,7 +216,7 @@ settingsView=function(){const p=all('profile')[0]||{},prefs=db.preferences||{},n
 
 // Notifications are opt-in and are never requested without a user gesture.
 document.addEventListener('change',e=>{if(e.target.id==='notifications-enabled'){db.preferences={...(db.preferences||{}),notifications:e.target.checked};save();toast(e.target.checked?'Reminders enabled':'Reminders disabled');}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-reminder-permission')){if(!('Notification'in window)){toast('This browser does not support notifications.');return;}Notification.requestPermission().then(v=>toast(v==='granted'?'Notifications allowed':`Notification permission: ${v}`));return;}if(b.hasAttribute('data-reminder-test')){if(!('Notification'in window)||Notification.permission!=='granted'){toast('Allow notifications first.');return;}notify('Ebenezer reminder','Your next intentional step is waiting.');return;}if(b.hasAttribute('data-export-csv')){const rows=[];for(const [collection,items] of Object.entries(db)){if(!Array.isArray(items))continue;items.forEach(item=>rows.push({collection,...item}));}const cols=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[cols.join(','),...rows.map(r=>cols.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(','))].join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ebenezer-records-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return;}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-reminder-permission')){if(!('Notification'in window)){toast('Notifications are not supported in this version of the app yet.');return;}Notification.requestPermission().then(v=>toast(v==='granted'?'Notifications allowed':`Notification permission: ${v}`));return;}if(b.hasAttribute('data-reminder-test')){if(!('Notification'in window)||Notification.permission!=='granted'){toast('Allow notifications first.');return;}notify(...dailyMessage());return;}if(b.hasAttribute('data-export-csv')){const rows=[];for(const [collection,items] of Object.entries(db)){if(!Array.isArray(items))continue;items.forEach(item=>rows.push({collection,...item}));}const cols=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[cols.join(','),...rows.map(r=>cols.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(','))].join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ebenezer-records-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return;}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='local-profile'){e.preventDefault();const v=Object.fromEntries(new FormData(e.target));db.profile=[{...(all('profile')[0]||{}),...v,id:all('profile')[0]?.id||uid()}];save();toast('Profile saved');}},true);
 
 // Evidence-first review draft: display exact saved counts beside the form, not fabricated reflections.
@@ -445,7 +445,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 render();
 
-checkReminders=function(){const p=db.preferences||{};if(p.notifications===false)return;if(new Date().toTimeString().slice(0,5)===(p.reminderTime||'21:00'))sendReminder('daily:'+today(),'Ebenezer','Time for your reading, challenge and check-in.');};
+// The daily reminder changes with what is still undone, and never repeats the same line two days running.
+function dailyMessage(d=today()){
+  const n=daysBetween('2027-01-01',d)+1,day=Math.floor(Date.parse(d)/864e5);
+  const read=(db.bibleLogs||[]).some(l=>l.date===d&&l.done),l=(db.ladder||[]).find(x=>x.date===d)||{};
+  const pool=[];
+  if(!read)pool.push(['Word & Prayer','Your reading for today is still waiting.'],['A quiet moment','Open the Word before the day closes.'],['Man shall not live by bread alone','Have you had today\u2019s portion?']);
+  if(n>0&&!(l.pu&&l.su)){const left=!l.pu&&!l.su?'push-ups and sit-ups':!l.pu?'push-ups':'sit-ups';pool.push(['Day '+n,n+' '+left+'. Up you get.'],['Body check',"Today's "+left+" won't do themselves."]);}
+  if(!pool.length)pool.push(['Well done','Today is ticked. Rest well.'],['Ebenezer','Thus far the Lord has helped you.']);
+  pool.push(['Ebenezer','Take two minutes to look over your day.'],['An idea or a skill?','Log it before it slips away.']);
+  return pool[day%pool.length];
+}
+checkReminders=function(){const p=db.preferences||{};if(p.notifications===false)return;if(!window.EbenezerNative&&new Date().toTimeString().slice(0,5)===(p.reminderTime||'21:00'))sendReminder('daily:'+today(),...dailyMessage());};
 document.addEventListener('change',e=>{if(e.target.id!=='reminder-time')return;db.preferences={...db.preferences,reminderTime:e.target.value};save();toast('Reminder time saved');});
 render();
 
@@ -478,3 +489,18 @@ const renderBeforeResetCutoff=render;
 render=function(){renderBeforeResetCutoff();if(today()<'2027-01-01')return;
  const b=$('#app [data-reset-progress]');b?.closest('.content-card')?.remove();};
 render();
+
+// Android app: the phone shows notifications and keeps the daily reminder, even when the app is closed.
+if(window.EbenezerNative){
+  const phone=window.EbenezerNative;
+  window.Notification=class{
+    constructor(t,o){phone.show(String(t),String(o?.body||''));}
+    static get permission(){return phone.allowed()?'granted':'default';}
+    static requestPermission(){phone.requestPermission();return new Promise(done=>{let n=0;const wait=setInterval(()=>{if(phone.allowed()||++n>40){clearInterval(wait);done(this.permission);}},500);});}
+  };
+  const plan=()=>{const p=db.preferences||{};if(p.notifications===false){phone.cancel();return;}
+    const days={},at=Date.parse(today()+'T12:00:00Z');
+    for(let i=0;i<30;i++){const d=new Date(at+i*864e5).toISOString().slice(0,10);days[d]=dailyMessage(d);}
+    phone.schedule(p.reminderTime||'21:00',JSON.stringify(days));};
+  plan();setInterval(plan,30000);document.addEventListener('visibilitychange',plan);
+}

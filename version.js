@@ -1,9 +1,9 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.0';
+const APP_VERSION = '9.2';
 const WHATS_NEW = [
-  'A welcome page, with sign in and accounts',
-  'Set your birthday and animations when you join',
-  'The phone app now updates by itself'
+  'Reminders work in the phone app, even when it is closed',
+  'Daily reminders change with what is left to do',
+  'The version number moved into your account menu'
 ];
 
 (() => {
@@ -17,8 +17,6 @@ const WHATS_NEW = [
     if (!app) return;
     if (tab === 'Today' && !seen() && !app.querySelector('.whats-new'))
       app.insertAdjacentHTML('afterbegin', `<section class="content-card whats-new" style="margin-bottom:18px"><h2>What's new in ${APP_VERSION}</h2><ul>${WHATS_NEW.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="btn" data-whats-new>Got it</button></section>`);
-    if (tab === 'Settings' && !app.querySelector('.app-version'))
-      app.insertAdjacentHTML('beforeend', `<p class="sub app-version" style="text-align:center">Ebenezer ${APP_VERSION}</p>`);
   };
 
   const renderBeforeVersion = render;
