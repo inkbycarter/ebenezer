@@ -172,6 +172,18 @@
         </div>
       </div>`;
 
+    const bdayVal = esc(localStorage.getItem('eb:birthday') || '');
+    const fxOn = localStorage.getItem('eb:fx') !== 'off';
+    const prefsFields = p => `
+      <div class="auth-field">
+        <label for="${p}-bday">Birthday (optional)</label>
+        <div class="auth-input-wrap"><input id="${p}-bday" name="birthday" type="date" value="${bdayVal}"></div>
+      </div>
+      <label class="auth-toggle-row" for="${p}-fx">
+        <span class="auth-toggle-copy"><strong>Seasonal &amp; holiday animations</strong><small>Gentle snowfall, petals, and birthday celebrations.</small></span>
+        <span class="auth-switch"><input id="${p}-fx" name="fx" type="checkbox" ${fxOn ? 'checked' : ''}><span class="auth-switch-knob"></span></span>
+      </label>`;
+
     let inner = '';
     if (authScreen === 'welcome') {
       inner = `
@@ -196,6 +208,7 @@
           <div class="auth-field"><label for="auth-name">Your name</label><div class="auth-input-wrap"><input id="auth-name" name="name" type="text" autocomplete="name" placeholder="e.g. Joshua" required></div></div>
           <div class="auth-field"><label for="auth-email">Email</label><div class="auth-input-wrap"><input id="auth-email" name="email" type="email" autocomplete="email" placeholder="joshua@example.com" required></div></div>
           ${eyeField('auth-pw', 'password', 'Password (8+ characters)', 'At least 8 characters', 'new-password', 8)}
+          ${prefsFields('su')}
           <button type="submit" class="auth-btn is-primary" ${authBusy ? 'disabled' : ''}>${authBusy ? '<span class="auth-spinner"></span>Creating account…' : 'Create account'}</button>
         </form>
         <div class="auth-footer"><span>Already have an account?</span><button type="button" class="auth-text-link is-accent" data-auth-nav="signin">Sign in</button></div>`;
@@ -231,6 +244,7 @@
         <p class="auth-subtitle">Your entries stay privately on this device. You can create an account later in Settings.</p>
         <form class="auth-form" id="eb-auth-form" data-mode="offline">
           <div class="auth-field"><label for="auth-off-name">Your name</label><div class="auth-input-wrap"><input id="auth-off-name" name="name" type="text" autocomplete="name" placeholder="e.g. Joshua" required></div></div>
+          ${prefsFields('off')}
           <button type="submit" class="auth-btn is-primary">Enter Ebenezer</button>
         </form>`;
     } else if (authScreen === 'reset') {
@@ -268,6 +282,9 @@
     if (owner && owner !== u.id) { db = {}; meta = {}; localStorage.setItem(RK, '{}'); localStorage.removeItem(MK); localStorage.removeItem('eb:display-name'); }
     localStorage.setItem('eb:sync:owner', u.id);
     localStorage.setItem('eb:auth-mode', 'signed-in');
+    if (!localStorage.getItem('eb:birthday') && u.user_metadata?.birthday) localStorage.setItem('eb:birthday', u.user_metadata.birthday);
+    if (!localStorage.getItem('eb:fx') && u.user_metadata?.fx) localStorage.setItem('eb:fx', u.user_metadata.fx);
+    window.ebSyncFx?.();
     user = u;
     closeAuth();
     render();
@@ -284,6 +301,22 @@
 
   const back = () => location.origin + location.pathname;
 
+  const saveAuthPrefs = f => {
+    const birthday = String(f.querySelector('[name="birthday"]')?.value || '').trim();
+    const fx = f.querySelector('[name="fx"]')?.checked ? 'on' : 'off';
+    if (birthday) localStorage.setItem('eb:birthday', birthday);
+    else localStorage.removeItem('eb:birthday');
+    localStorage.setItem('eb:fx', fx);
+    window.ebSyncFx?.();
+    return { birthday, fx };
+  };
+
+  document.addEventListener('change', e => {
+    const f = e.target.closest('#eb-auth-form');
+    if (!f) return;
+    if (e.target.name === 'fx' || e.target.name === 'birthday') saveAuthPrefs(f);
+  });
+
   document.addEventListener('submit', async e => {
     const f = e.target;
     if (f.id !== 'eb-auth-form') return;
@@ -296,6 +329,7 @@
     if (mode === 'offline') {
       const n = String(data.name || '').trim();
       if (!n) return;
+      saveAuthPrefs(f);
       localStorage.setItem('eb:auth-mode', 'offline');
       setProfileName(n);
       closeAuth();
@@ -316,7 +350,8 @@
         const email = String(data.email || '').trim();
         const password = String(data.password || '');
         const name = String(data.name || '').trim();
-        const res = await client.auth.signUp({ email, password, options: { emailRedirectTo: back(), data: { name } } });
+        const { birthday, fx } = saveAuthPrefs(f);
+        const res = await client.auth.signUp({ email, password, options: { emailRedirectTo: back(), data: { name, birthday, fx } } });
         if (res.error) { authError = friendlyErr(res.error); }
         else if (!res.data.session) { pendingEmail = email; authScreen = 'check-email'; }
         else { signedIn(res.data.session.user); return; }

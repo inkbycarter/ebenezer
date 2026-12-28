@@ -522,6 +522,7 @@
     const n_=name();
     if(occ.isBirthday)$('#hello').innerHTML=n_?`<strong>Happy Birthday, ${esc(n_)}!</strong><span>${occ.line}</span>`:`<strong>Happy Birthday!</strong><span>${occ.line}</span>`;
     else $('#hello').innerHTML=n_?`<strong>${hi}, ${esc(n_)}</strong><span>${occ.isHoliday?`${occ.label} · ${occ.line}`:line}</span>`:`<strong>${hi}</strong><span>${occ.isHoliday?`${occ.label} · ${occ.line}`:line}</span>`;};
+  window.ebSyncFx=paint;
   const ms=n=>`<span class="ms" aria-hidden="true">${n}</span>`;
   const foot=side.querySelector('.sidebar-bottom'),st=foot?.querySelector('#save-status'),verse=foot?.querySelector('.verse-card');
   if(st){const statusText=st.textContent;const verseHTML=verse?verse.outerHTML:'<div class="verse-card"><span class="verse-kicker">A SAMUEL REMINDER</span><p>“Thus far the Lord has helped us.”</p><small>1 Samuel 7:12</small></div>';foot.innerHTML=`${verseHTML}<div class="local-status"><span class="status-dot"></span><span class="status-text" id="save-status"></span></div>`;foot.querySelector('#save-status').textContent=statusText;}
