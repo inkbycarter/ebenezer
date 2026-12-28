@@ -411,7 +411,7 @@ function struggleView(){const a=all('struggles'),stood=new Set(a.filter(x=>x.out
 function ladderDay(){return Math.min(365,Math.max(0,daysBetween('2027-01-01',today())+1))}
 var pickL,pickB;
 const day27=i=>{const x=new Date('2027-01-01T12:00:00');x.setDate(x.getDate()+i);return dateISO(x)};
-const inYear=()=>today()<'2027-01-01'?'2027-01-01':today()>'2027-12-31'?'2027-12-31':today();
+function inYear(){return today()<'2027-01-01'?'2027-01-01':today()>'2027-12-31'?'2027-12-31':today()}
 function ladderPanel(date){const n=daysBetween('2027-01-01',date)+1,x=all('ladder').find(l=>l.date===date)||{},later=date>today();
  const btn=(k,name)=>`<button class="btn ${x[k]?'':'secondary'}" data-rep="${k}|${date}" ${later?'disabled':''}>${x[k]?'✓ ':''}${n} ${name}${n>1?'s':''}</button>`;
  return `<h3>Day ${n} · ${fmtDate(date)}</h3><div class="form-actions">${btn('pu','push-up')}${btn('su','sit-up')}</div>${later?'<p class="sub">Unlocks on the day.</p>':''}`;}

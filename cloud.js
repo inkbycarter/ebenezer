@@ -262,6 +262,7 @@
     }
 
     gate.innerHTML = `<div class="auth-halo"><div class="auth-card">${inner}</div></div>`;
+    window.ebSyncFx?.(); // fill the season pill on the new screen
   };
 
   // Account card in Settings

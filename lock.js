@@ -516,8 +516,8 @@
     $('#top-date').innerHTML=`<strong>${f({weekday:'short'})}, ${f({month:'short'})} ${day}</strong><i class="sep"></i><span>${note}</span>`;
     $('#year-bar').innerHTML=n>0&&n<=365?`<i style="--p:${n/365*100}%"></i>`:'';
     const occ=detectOccasion(y,m,day);lastOcc=occ;syncFx(occ);
-    const lp=$('#lock-occ'),lt=$('#lock-occ-text');if(lp&&lt){lt.textContent=occ.isHoliday?`${occ.label} · ${occ.line}`:`${occ.label} · ${f({weekday:'short'})}, ${f({month:'short'})} ${day}`;lp.hidden=false;}
-    const ap=$('#auth-occ'),at=$('#auth-occ-text');if(ap&&at){at.textContent=occ.isHoliday?`${occ.label} · ${occ.line}`:`${occ.label} · ${f({weekday:'short'})}, ${f({month:'short'})} ${day}`;ap.hidden=false;}
+    const lp=$('#lock-occ'),lt=$('#lock-occ-text');if(lp&&lt){lt.textContent=occ.isHoliday?`${occ.label} · ${occ.line}`:`${occ.label} · ${f({weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;lp.hidden=false;}
+    const ap=$('#auth-occ'),at=$('#auth-occ-text');if(ap&&at){at.textContent=occ.isHoliday?`${occ.label} · ${occ.line}`:`${occ.label} · ${f({weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;ap.hidden=false;}
     const [hi,line]=h>=5&&h<12?['Good morning','Start with the Word.']:h>=12&&h<17?['Good afternoon','One thing at a time.']:['Good evening','Slow down and look back gently.'];
     const n_=name();
     if(occ.isBirthday)$('#hello').innerHTML=n_?`<strong>Happy Birthday, ${esc(n_)}!</strong><span>${occ.line}</span>`:`<strong>Happy Birthday!</strong><span>${occ.line}</span>`;
