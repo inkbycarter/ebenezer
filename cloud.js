@@ -277,12 +277,26 @@
     document.querySelector('#app .page-heading')?.insertAdjacentHTML('afterend', `<section class="content-card"><h2>Account and sync</h2>${client || !user ? body : '<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);
   };
 
+  const pushBirthday = () => {
+    localStorage.setItem('eb:bday-dirty', '1');
+    client.auth.updateUser({ data: { birthday: localStorage.getItem('eb:birthday') || '' } })
+      .then(r => { if (!r.error) localStorage.removeItem('eb:bday-dirty'); })
+      .catch(() => {});
+  };
+  document.addEventListener('change', e => {
+    if (e.target.id === 'eb-birthday' && user) setTimeout(pushBirthday, 0);
+  });
+
   const signedIn = u => {
     const owner = localStorage.getItem('eb:sync:owner');
-    if (owner && owner !== u.id) { db = {}; meta = {}; localStorage.setItem(RK, '{}'); localStorage.removeItem(MK); localStorage.removeItem('eb:display-name'); }
+    if (owner && owner !== u.id) { db = {}; meta = {}; localStorage.setItem(RK, '{}'); localStorage.removeItem(MK); localStorage.removeItem('eb:display-name'); localStorage.removeItem('eb:birthday'); localStorage.removeItem('eb:bday-dirty'); }
     localStorage.setItem('eb:sync:owner', u.id);
     localStorage.setItem('eb:auth-mode', 'signed-in');
-    if (!localStorage.getItem('eb:birthday') && u.user_metadata?.birthday) localStorage.setItem('eb:birthday', u.user_metadata.birthday);
+    // The birthday belongs to the account, so it follows you to other devices.
+    const bday = u.user_metadata?.birthday;
+    if (localStorage.getItem('eb:bday-dirty') || (bday === undefined && localStorage.getItem('eb:birthday'))) pushBirthday();
+    else if (bday) localStorage.setItem('eb:birthday', bday);
+    else localStorage.removeItem('eb:birthday');
     if (!localStorage.getItem('eb:fx') && u.user_metadata?.fx) localStorage.setItem('eb:fx', u.user_metadata.fx);
     window.ebSyncFx?.();
     user = u;
@@ -438,7 +452,7 @@
       signOutError = '';
       db = {};
       meta = {};
-      ['eb:v2:local:records', 'eb:sync:meta', 'eb:sync:owner', 'eb:auth-mode', 'eb:display-name', 'eb:pin', 'eb:local'].forEach(k => localStorage.removeItem(k));
+      ['eb:v2:local:records', 'eb:sync:meta', 'eb:sync:owner', 'eb:auth-mode', 'eb:display-name', 'eb:pin', 'eb:local', 'eb:birthday', 'eb:bday-dirty'].forEach(k => localStorage.removeItem(k));
       show('Saved on this device · sign in to sync');
       openAuth('signin');
       render();

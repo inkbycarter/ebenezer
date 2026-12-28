@@ -140,7 +140,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.planComplete){const x=all('study').find(y=>y.id===b.dataset.planComplete);if(x)update('study',x.id,{status:'Completed',date:today()});return;}
  if(b.dataset.verseReveal){flashcardReveal[b.dataset.verseReveal]=!flashcardReveal[b.dataset.verseReveal];render();return;}
  if(b.hasAttribute('data-verse-another')){const idx=verseRefs.indexOf(dailyVerse().reference),ref=verseRefs[(idx+1)%verseRefs.length];db.verseSelection={date:today(),reference:ref};save();flashcardReveal[ref]=false;render();return;}
- if(b.dataset.verseAdd){const ref=b.dataset.verseAdd,existing=all('verses').find(x=>x.reference===ref);activeEdit={k:'verses',id:existing?.id||null};sub='verses';tab='Spirituality';render();if(existing){const f=$('[data-record="verses"]');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});}return;}
+ if(b.dataset.verseAdd){const ref=b.dataset.verseAdd,existing=all('verses').find(x=>x.reference===ref);activeEdit={k:'verses',id:existing?.id||null};sub='verses';tab='Spirituality';render();if(existing){const f=$('[data-record="verses"]');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});}return;}
  if(b.dataset.verseReview){const x=all('verses').find(y=>y.id===b.dataset.verseReview);if(x){const interval=Math.min(60,Math.max(1,safeNum(x.interval,1))*2);update('verses',x.id,{lastReview:today(),interval,nextReview:dateISO(new Date(Date.now()+interval*86400000)),status:'Review'});}return;}
  if(b.dataset.flashcard){flashcardReveal[b.dataset.flashcard]=!flashcardReveal[b.dataset.flashcard];render();return;}
  if(b.dataset.revisionDone){const x=all('revisions').find(y=>y.id===b.dataset.revisionDone);if(x){const interval=Math.min(60,Math.max(1,safeNum(x.interval,1))*2);update('revisions',x.id,{lastReviewed:today(),reviewCount:safeNum(x.reviewCount)+1,interval,due:dateISO(new Date(Date.now()+interval*86400000))});}return;}
@@ -367,7 +367,7 @@ function trendCard(){
 }
 const reviewBeforeTrend=reviewViewEnhanced;
 reviewViewEnhanced=function(){return reviewBeforeTrend()+trendCard()};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.new||b.dataset.edit))setTimeout(()=>$('.record-form[data-record]')?.scrollIntoView({behavior:'smooth',block:'nearest'}),0)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.new||b.dataset.edit))setTimeout(()=>$('.record-form[data-record]')?.scrollIntoView({behavior:'smooth',block:'start'}),0)},true);
 
 // One place for navigation and screen rendering.
 const PLACES=[
@@ -400,7 +400,7 @@ render=function(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {place,go,quick}=b.dataset;if(!place&&!go&&!quick)return;e.stopImmediatePropagation();activeEdit=null;
  if(place){const p=PLACES.find(x=>x[0]===place);tab=p[2];if(p[3])sub=p[3][0][1];}
  else{[tab,sub]=(go||quick).split('|');if(quick)activeEdit={k:sub,id:null};}
- render();if(quick)$('.record-form[data-record]')?.scrollIntoView({block:'center'});else scrollTo(0,0);},true);
+ render();if(quick)$('.record-form[data-record]')?.scrollIntoView({block:'start'});else scrollTo(0,0);},true);
 render();
 
 // Daily struggle log

@@ -1557,3 +1557,12 @@ body.auth-open>.eb-fx-canvas{visibility:visible!important;z-index:998!important;
 #auth-gate .auth-switch:has(input:checked){background:var(--accent)}
 #auth-gate .auth-switch:has(input:checked) .auth-switch-knob{transform:translateX(18px)}
 
+
+/* Forms scrolled into view start at their top, with a little breathing room */
+.record-form[data-record] { scroll-margin-top: 16px; }
+
+/* Phones: more room under the header card, and no computer-only menu setting */
+@media (max-width: 760px) {
+  .island-wrap { margin-bottom: 36px !important; }
+  .layout-card { display: none !important; }
+}
