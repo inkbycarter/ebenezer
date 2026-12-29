@@ -405,3 +405,33 @@ html{scrollbar-gutter:stable}
 html body{font-family:Inter,system-ui,sans-serif}html body h1,html body h2{font-family:Newsreader,Georgia,serif}
 @media(min-width:701px){
 }
+
+/* Toast: takes its colours from the current theme */
+#toast.toast{display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,400px);bottom:calc(88px + env(safe-area-inset-bottom,0px));padding:12px 16px;border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18);font-size:13px;line-height:1.4;text-align:left;visibility:hidden;transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1),visibility .35s}
+#toast.toast.show{visibility:visible}
+#toast.toast::before{content:"\2713";flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:700}
+#toast.toast.warn::before{content:"!";background:color-mix(in srgb,var(--rose,#b86b62) 16%,transparent);color:var(--rose,#b86b62)}
+#toast.toast{backdrop-filter:blur(20px) saturate(150%)}
+/* Breathing room between labels, inputs and fields */
+#app .form-grid{gap:18px}
+#app .form-grid label,#app .field-label,#app label:has(>input:not([type=checkbox]):not([type=radio])),#app label:has(>select),#app label:has(>textarea){display:flex;flex-direction:column;gap:8px;margin-bottom:16px;line-height:1.4}
+#app .form-grid label{margin-bottom:0}
+#app label.field-label{margin:16px 0 8px}
+#app .journal-prompt label{margin-bottom:10px}
+
+/* Saved record cards */
+#app .record{padding:18px 20px;gap:16px}
+#app .record-main{gap:10px}
+#app .record-detail{gap:8px 24px;line-height:1.5}
+#app .record-detail b{margin-right:3px}
+#app .record-actions{display:flex;gap:10px;align-items:center}
+#app .record-actions .icon-action{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;padding:0}
+
+/* The same breathing room on every screen */
+#app .content-card{padding:24px;margin-bottom:20px}
+#app .section-head{gap:16px;margin-bottom:20px;flex-wrap:wrap}
+#app .content-card h2+p,#app .content-card h2+.sub{margin-top:8px;line-height:1.55}
+#app .content-card>h2,#app .content-card>p{margin-bottom:14px}
+#app .record-list{gap:14px}
+#app .form-grid+button,#app .content-card textarea+button,#app .content-card input+button{margin-top:14px}
+@media(max-width:600px){#app .content-card{padding:18px}}

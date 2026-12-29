@@ -151,7 +151,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.matches('[data-record]'))return;
  const k=f.dataset.record,v=Object.fromEntries(new FormData(f));
- for(const [name,val] of Object.entries(v)){const input=f.elements[name];if(input?.type==='number'&&val!==''&&(!Number.isFinite(+val)||+val<0)){e.preventDefault();e.stopImmediatePropagation();toast('Enter a valid non-negative number for '+name+'.');input.focus();return;}}
+ for(const [name,val] of Object.entries(v)){const input=f.elements[name];if(input?.type==='number'&&val!==''&&(!Number.isFinite(+val)||+val<0)){e.preventDefault();e.stopImmediatePropagation();toast('Enter a valid non-negative number for '+fieldName(f.dataset.record,name)+'.');input.focus();return;}}
  if(k==='assessments'&&v.maximum&&v.score&&+v.score>+v.maximum){e.preventDefault();e.stopImmediatePropagation();toast('Score obtained cannot exceed the maximum score.');f.elements.score.focus();return;}
  if(['books','topics','revisions'].includes(k)&&v.confidence&&(+v.confidence<1||+v.confidence>5)){e.preventDefault();e.stopImmediatePropagation();toast('Confidence must be between 1 and 5.');return;}
  if(k==='books'&&v.rating&&(+v.rating<1||+v.rating>5)){e.preventDefault();e.stopImmediatePropagation();toast('Book rating must be between 1 and 5.');return;}
@@ -445,18 +445,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 render();
 
-// The daily reminder changes with what is still undone, and never repeats the same line two days running.
-function dailyMessage(d=today()){
-  const n=daysBetween('2027-01-01',d)+1,day=Math.floor(Date.parse(d)/864e5);
-  const read=(db.bibleLogs||[]).some(l=>l.date===d&&l.done),l=(db.ladder||[]).find(x=>x.date===d)||{};
-  const pool=[];
-  if(!read)pool.push(['Word & Prayer','Your reading for today is still waiting.'],['A quiet moment','Open the Word before the day closes.'],['Man shall not live by bread alone','Have you had today\u2019s portion?']);
-  if(n>0&&!(l.pu&&l.su)){const left=!l.pu&&!l.su?'push-ups and sit-ups':!l.pu?'push-ups':'sit-ups';pool.push(['Day '+n,n+' '+left+'. Up you get.'],['Body check',"Today's "+left+" won't do themselves."]);}
-  if(!pool.length)pool.push(['Well done','Today is ticked. Rest well.'],['Ebenezer','Thus far the Lord has helped you.']);
-  pool.push(['Ebenezer','Take two minutes to look over your day.'],['An idea or a skill?','Log it before it slips away.']);
-  return pool[day%pool.length];
+// Four reminders. Evening reading follows the reminder time in Settings.
+const reminderTimes=()=>({morning:'07:00',workout:'17:30',evening:db.preferences?.reminderTime||'21:00',recap:'20:00'});
+const VERSES=['\u201cHitherto hath the Lord helped us.\u201d 1 Samuel 7:12','\u201cThis is the day which the Lord hath made.\u201d Psalm 118:24','\u201cThy word is a lamp unto my feet.\u201d Psalm 119:105','\u201cI can do all things through Christ which strengtheneth me.\u201d Philippians 4:13','\u201cBe still, and know that I am God.\u201d Psalm 46:10','\u201cTrust in the Lord with all thine heart.\u201d Proverbs 3:5','\u201cHis mercies are new every morning.\u201d Lamentations 3:22-23'];
+function remindersFor(d){
+  const num=Math.floor(Date.parse(d+'T12:00:00Z')/864e5),pick=a=>a[num%a.length],n=daysBetween('2027-01-01',d)+1,out={};
+  const read=x=>(db.bibleLogs||[]).some(l=>l.date===x&&l.done),moved=x=>(db.ladder||[]).find(l=>l.date===x)||{};
+  out.morning=['Start steady this morning',(num%7===4?VERSES[0]:pick(VERSES))+' Take two quiet minutes before the day speeds up.'];
+  if(!read(d))out.evening=pick([['Tonight\u2019s reading is ready','Even a single chapter before sleep keeps the rhythm alive.'],['Wind down with the Word','Today\u2019s reading is waiting whenever you are.'],['Before you sleep','Have you had today\u2019s portion?']]);
+  const l=moved(d);
+  if(!(l.pu&&l.su))out.workout=['Five minutes to move today',n>0?'Day '+n+' is still open. Small, steady reps count.':pick(['A short session beats a perfect one you skip.','Stretch, walk or do a few push-ups.'])];
+  if(new Date(d+'T12:00:00Z').getUTCDay()===0){
+    const week=[...Array(7)].map((_,i)=>new Date((num-i)*864e5).toISOString().slice(0,10));
+    const r=week.filter(read).length,w=week.filter(x=>moved(x).pu||moved(x).su).length;
+    out.recap=['Your week in Ebenezer',r+' reading'+(r===1?'':'s')+' and '+w+' workout day'+(w===1?'':'s')+' logged. Look back and give thanks.'];
+  }
+  return out;
 }
-checkReminders=function(){const p=db.preferences||{};if(p.notifications===false)return;if(!window.EbenezerNative&&new Date().toTimeString().slice(0,5)===(p.reminderTime||'21:00'))sendReminder('daily:'+today(),...dailyMessage());};
+function dailyMessage(){const r=remindersFor(today());return r.evening||r.workout||r.morning;}
+checkReminders=function(){if(window.EbenezerNative||db.preferences?.notifications===false)return;const now=new Date().toTimeString().slice(0,5),r=remindersFor(today());for(const[k,t]of Object.entries(reminderTimes()))if(t===now&&r[k])sendReminder(k+':'+today(),...r[k]);};
 document.addEventListener('change',e=>{if(e.target.id!=='reminder-time')return;db.preferences={...db.preferences,reminderTime:e.target.value};save();toast('Reminder time saved');});
 render();
 
@@ -500,7 +507,10 @@ if(window.EbenezerNative){
   };
   const plan=()=>{const p=db.preferences||{};if(p.notifications===false){phone.cancel();return;}
     const days={},at=Date.parse(today()+'T12:00:00Z');
-    for(let i=0;i<30;i++){const d=new Date(at+i*864e5).toISOString().slice(0,10);days[d]=dailyMessage(d);}
-    phone.schedule(p.reminderTime||'21:00',JSON.stringify(days));};
+    for(let i=0;i<30;i++){const d=new Date(at+i*864e5).toISOString().slice(0,10);days[d]=remindersFor(d);}
+    if(typeof phone.plan==='function'){phone.plan(JSON.stringify({times:reminderTimes(),days}));return;}
+    // Older APK: it only knows one reminder a day.
+    const one={};for(const[d,r]of Object.entries(days)){const m=r.evening||r.workout;if(m)one[d]=m;}
+    phone.schedule(reminderTimes().evening,JSON.stringify(one));};
   plan();setInterval(plan,30000);document.addEventListener('visibilitychange',plan);
 }

@@ -1,9 +1,8 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.2';
+const APP_VERSION = '9.6';
 const WHATS_NEW = [
-  'Reminders work in the phone app, even when it is closed',
-  'Daily reminders change with what is left to do',
-  'The version number moved into your account menu'
+  'More breathing room across screens',
+  'Cleaner saved cards, with capitalised field names'
 ];
 
 (() => {
