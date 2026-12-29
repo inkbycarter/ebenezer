@@ -201,11 +201,11 @@
       inner = `
         <div class="auth-back-row"><button type="button" class="auth-back-btn" data-auth-nav="welcome"><span class="ms">arrow_back</span>Back</button></div>
         ${medallion}
-        <h1 class="auth-title">Create your space</h1>
+        <h1 class="auth-title">Create Your Space</h1>
         <p class="auth-subtitle">Sync your entries securely across devices.</p>
         ${errBox}
         <form class="auth-form" id="eb-auth-form" data-mode="signup">
-          <div class="auth-field"><label for="auth-name">Your name</label><div class="auth-input-wrap"><input id="auth-name" name="name" type="text" autocomplete="name" placeholder="e.g. Joshua" required></div></div>
+          <div class="auth-field"><label for="auth-name">Your Name</label><div class="auth-input-wrap"><input id="auth-name" name="name" type="text" autocomplete="name" placeholder="e.g. Joshua" required></div></div>
           <div class="auth-field"><label for="auth-email">Email</label><div class="auth-input-wrap"><input id="auth-email" name="email" type="email" autocomplete="email" placeholder="joshua@example.com" required></div></div>
           ${eyeField('auth-pw', 'password', 'Password (8+ characters)', 'At least 8 characters', 'new-password', 8)}
           ${prefsFields('su')}
@@ -216,7 +216,7 @@
       inner = `
         <div class="auth-back-row"><button type="button" class="auth-back-btn" data-auth-nav="welcome"><span class="ms">arrow_back</span>Back</button></div>
         ${medallion}
-        <h1 class="auth-title">Welcome back</h1>
+        <h1 class="auth-title">Welcome Back</h1>
         <p class="auth-subtitle">Sign in to open your Ebenezer workspace.</p>
         ${errBox}${infoBox}
         <form class="auth-form" id="eb-auth-form" data-mode="signin">
@@ -229,7 +229,7 @@
       inner = `
         <div class="auth-back-row"><button type="button" class="auth-back-btn" data-auth-nav="signin"><span class="ms">arrow_back</span>Back</button></div>
         <div class="auth-status-badge"><span class="ms">mail</span></div>
-        <h1 class="auth-title">Check your email</h1>
+        <h1 class="auth-title">Check Your Email</h1>
         <p class="auth-subtitle">We sent a confirmation link to <strong>${esc(pendingEmail || 'your email')}</strong>. Open it to verify your account, then sign in.</p>
         ${errBox}${infoBox}
         <div class="auth-btn-stack">
@@ -240,10 +240,10 @@
       inner = `
         <div class="auth-back-row"><button type="button" class="auth-back-btn" data-auth-nav="welcome"><span class="ms">arrow_back</span>Back</button></div>
         <div class="auth-status-badge"><span class="ms">cloud_off</span></div>
-        <h1 class="auth-title">Continue without account</h1>
+        <h1 class="auth-title">Continue Without Account</h1>
         <p class="auth-subtitle">Your entries stay privately on this device. You can create an account later in Settings.</p>
         <form class="auth-form" id="eb-auth-form" data-mode="offline">
-          <div class="auth-field"><label for="auth-off-name">Your name</label><div class="auth-input-wrap"><input id="auth-off-name" name="name" type="text" autocomplete="name" placeholder="e.g. Joshua" required></div></div>
+          <div class="auth-field"><label for="auth-off-name">Your Name</label><div class="auth-input-wrap"><input id="auth-off-name" name="name" type="text" autocomplete="name" placeholder="e.g. Joshua" required></div></div>
           ${prefsFields('off')}
           <button type="submit" class="auth-btn is-primary">Enter Ebenezer</button>
         </form>`;
@@ -251,7 +251,7 @@
       inner = `
         <div class="auth-back-row"><button type="button" class="auth-back-btn" data-auth-nav="signin"><span class="ms">arrow_back</span>Back</button></div>
         <div class="auth-status-badge"><span class="ms">lock_reset</span></div>
-        <h1 class="auth-title">Reset password</h1>
+        <h1 class="auth-title">Reset Password</h1>
         <p class="auth-subtitle">Enter your email and we'll send you a link to choose a new password.</p>
         ${errBox}${infoBox}
         <form class="auth-form" id="eb-auth-form" data-mode="reset">
@@ -275,7 +275,7 @@
     const body = user
       ? `<p class="sub">Signed in as ${esc(user.email)}.</p><p class="sub">Last synced: ${lastSync || 'not yet'}${lastError ? ' · Error: ' + esc(lastError) : ''}</p>${warnHTML}<div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out" ${signOutBusy ? 'disabled' : ''}>${signOutBusy ? 'Syncing before sign out…' : 'Sign out'}</button></div>`
       : `<p class="sub">You're using Ebenezer on this device without an account.</p><div class="form-actions"><button class="btn" data-auth="open-auth">Create account or sign in</button></div>`;
-    document.querySelector('#app .page-heading')?.insertAdjacentHTML('afterend', `<section class="content-card"><h2>Account and sync</h2>${client || !user ? body : '<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);
+    document.querySelector('#app .page-heading')?.insertAdjacentHTML('afterend', `<section class="content-card"><h2>Account and Sync</h2>${client || !user ? body : '<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);
   };
 
   const pushBirthday = () => {

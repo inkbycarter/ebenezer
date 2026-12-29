@@ -1,8 +1,10 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.6';
+const APP_VERSION = '9.7';
 const WHATS_NEW = [
-  'More breathing room across screens',
-  'Cleaner saved cards, with capitalised field names'
+  'Deleting entries now works everywhere, including calendar events',
+  'New dropdowns for prayer request category, assessment course and reading category',
+  'Urge intensity is now a simple 1 to 5 choice',
+  'Tidier headings, labels and buttons'
 ];
 
 (() => {

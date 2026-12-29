@@ -117,7 +117,7 @@
     nav.insertAdjacentHTML('beforeend',`<button class="nav-button ${rest.some(b=>b.classList.contains('active'))?'active':''}" data-more><span class="nav-icon">⋯</span><span>More</span></button>`);nav.appendChild(sheet);paintMore();
     document.querySelector('#app .subnav .active')?.scrollIntoView?.({block:'nearest',inline:'center'});
     if(tab==='Settings'){
-      document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card"><h2>PIN lock</h2><p class="sub">For this device only. It locks on opening and after a minute away. It stops casual snooping, not a determined person.</p><label>${saved()?'Current or new PIN':'New PIN'} (4 to 8 digits)${pinCapsuleHTML('pin-new','new-code','4 to 8 digits')}</label><div class="form-actions"><button class="btn" data-pin="set">${saved()?'Change PIN':'Turn on'}</button>${saved()?'<button class="btn secondary" data-pin="off">Turn off (enter PIN)</button>':''}</div></section>`);
+      document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card"><h2>PIN Lock</h2><p class="sub">For this device only. It locks on opening and after a minute away. It stops casual snooping, not a determined person.</p><label>${saved()?'Current or new PIN':'New PIN'} (4 to 8 digits)${pinCapsuleHTML('pin-new','new-code','4 to 8 digits')}</label><div class="form-actions"><button class="btn" data-pin="set">${saved()?'Change PIN':'Turn on'}</button>${saved()?'<button class="btn secondary" data-pin="off">Turn off (enter PIN)</button>':''}</div></section>`);
       wirePin(document.querySelector('#app .settings-pin-capsule'),'4 to 8 digits');
     }
   };
@@ -149,7 +149,7 @@
   side.addEventListener('focusout',e=>{if(!side.contains(e.relatedTarget)&&!side.matches(':hover'))set(false,0);});
   const base=window.render;
   window.render=()=>{base();if(tab!=='Settings')return;const bottom=localStorage.getItem('eb:layout')==='bottom';
-    document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card layout-card"><h2>Navigation on a computer</h2><label>Menu position<select id="nav-layout"><option value="side">Sidebar</option><option value="bottom" ${bottom?'selected':''}>Bottom bar</option></select></label></section>`);};
+    document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card layout-card"><h2>Navigation on a Computer</h2><label>Menu Position<select id="nav-layout"><option value="side">Sidebar</option><option value="bottom" ${bottom?'selected':''}>Bottom bar</option></select></label></section>`);};
   document.addEventListener('change',e=>{if(e.target.id!=='nav-layout')return;localStorage.setItem('eb:layout',e.target.value);apply();render();},true);
   apply();render();
 })();
@@ -553,7 +553,7 @@
     [...main.children].forEach(c=>{if(c!==wrap&&!c.contains(nav))c.classList.add('page-content');});
     if(tab==='Settings'&&!$('.celebration-card')){
       const bday=localStorage.getItem('eb:birthday')||'',fxOn=localStorage.getItem('eb:fx')!=='off';
-      $('#app').insertAdjacentHTML('beforeend',`<section class="content-card celebration-card"><h2>Personal dates & celebrations</h2><p class="sub">Add your birthday and toggle subtle seasonal, Christian holiday, and birthday animations. Active today: <strong>${esc(lastOcc.label)}</strong>.</p><label>Birthday<input type="date" id="eb-birthday" value="${esc(bday)}"></label><label>Seasonal & holiday animations<select id="eb-fx"><option value="on" ${fxOn?'selected':''}>On</option><option value="off" ${!fxOn?'selected':''}>Off</option></select></label></section>`);
+      $('#app').insertAdjacentHTML('beforeend',`<section class="content-card celebration-card"><h2>Personal Dates & Celebrations</h2><p class="sub">Add your birthday and toggle subtle seasonal, Christian holiday, and birthday animations. Active today: <strong>${esc(lastOcc.label)}</strong>.</p><label>Birthday<input type="date" id="eb-birthday" value="${esc(bday)}"></label><label>Seasonal & Holiday Animations<select id="eb-fx"><option value="on" ${fxOn?'selected':''}>On</option><option value="off" ${!fxOn?'selected':''}>Off</option></select></label></section>`);
     }
     const q=$('.form-actions.quick, .quick-actions');if(!q)return;
     q.className='quick-actions';
