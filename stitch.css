@@ -1570,11 +1570,30 @@ body.auth-open>.eb-fx-canvas{visibility:visible!important;z-index:998!important;
 /* Buttons in a row line up (including file-picker labels such as Restore backup) */
 #app .form-actions{align-items:stretch}
 #app .form-actions>.btn,#app .form-actions>label.btn.secondary{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;margin:0;min-height:44px;cursor:pointer}
-/* In-app delete confirmation */
-.eb-confirm{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(10,16,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.eb-confirm-card{width:min(360px,100%);padding:22px;border-radius:18px;background:#fbfaf5;color:#24301f;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.eb-confirm-card p{margin:0 0 18px;line-height:1.5}
-.eb-confirm-actions{display:flex;gap:10px;justify-content:flex-end}
-.eb-confirm-actions button{min-height:44px;padding:0 18px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer;border:1px solid rgba(120,135,115,.45);background:transparent;color:inherit}
-.eb-confirm-actions .eb-yes{background:#9a4d42;border-color:#9a4d42;color:#fff}
-:root[data-theme="dark"] .eb-confirm-card{background:#1c2820;color:#eef0e8}
+/* In-app delete confirmation: frosted dialog that follows the active theme */
+.eb-confirm{--d-surface:rgba(255,254,250,.92);--d-solid:#fffefa;--d-surface2:#edf1e9;--d-halo:rgba(255,255,255,.68);--d-ink:#1e2922;--d-muted:#5d685f;--d-line:rgba(30,41,34,.11);--d-line2:rgba(30,41,34,.18);--d-accent:#285b45;--d-danger:#b53d38;--d-dtext:#b53d38;--d-dsoft:rgba(181,61,56,.11);--d-dline:rgba(181,61,56,.25);--d-back:rgba(24,34,27,.36);--d-shadow:0 28px 68px rgba(24,38,28,.22),0 4px 16px rgba(24,38,28,.08);
+position:fixed;inset:0;z-index:100000;display:flex;overflow:auto;padding:28px 20px;background:var(--d-back);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+:root[data-theme="cool"] .eb-confirm{--d-surface:rgba(21,28,40,.9);--d-solid:#151c28;--d-surface2:#1d2738;--d-halo:rgba(255,255,255,.06);--d-ink:#e8eef6;--d-muted:#93a2b8;--d-line:rgba(255,255,255,.09);--d-line2:rgba(255,255,255,.17);--d-accent:#7eb0eb;--d-danger:#b83b36;--d-dtext:#f08a85;--d-dsoft:rgba(240,138,133,.14);--d-dline:rgba(240,138,133,.3);--d-back:rgba(5,9,14,.62);--d-shadow:0 32px 76px rgba(0,0,0,.56),inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-theme="dark"] .eb-confirm{--d-surface:rgba(20,31,24,.9);--d-solid:#141f18;--d-surface2:#1d2e23;--d-halo:rgba(255,255,255,.06);--d-ink:#eaede5;--d-muted:#96a498;--d-line:rgba(255,255,255,.09);--d-line2:rgba(255,255,255,.17);--d-accent:#7fb28e;--d-danger:#b83b36;--d-dtext:#f08a85;--d-dsoft:rgba(240,138,133,.14);--d-dline:rgba(240,138,133,.3);--d-back:rgba(4,10,6,.64);--d-shadow:0 32px 76px rgba(0,0,0,.56),inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-theme="light"][data-occasion="valentine"] .eb-confirm{--d-surface:rgba(255,248,250,.94);--d-solid:#fff8fa;--d-surface2:#f8e3ea;--d-halo:rgba(252,232,238,.66);--d-ink:#361924;--d-muted:#7d5060;--d-line:rgba(54,25,36,.1);--d-line2:rgba(184,75,107,.24);--d-accent:#b84b6b;--d-danger:#b5384b;--d-dtext:#b5384b;--d-dsoft:rgba(181,56,75,.11);--d-dline:rgba(181,56,75,.26);--d-back:rgba(54,20,34,.34);--d-shadow:0 28px 68px rgba(120,42,68,.2),0 4px 16px rgba(120,42,68,.08)}
+.eb-confirm *{box-sizing:border-box}
+.eb-confirm .eb-dlg-halo{width:min(420px,100%);margin:auto;padding:7px;border-radius:30px;background:var(--d-halo);border:1px solid var(--d-line2);box-shadow:var(--d-shadow);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);animation:eb-dlg-in .22s cubic-bezier(.22,1,.36,1)}
+@keyframes eb-dlg-in{from{opacity:0;transform:scale(.96)}}
+.eb-confirm .eb-dlg-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 24px 22px;border-radius:23px;background:radial-gradient(110% 60% at 50% 0%,var(--d-dsoft),transparent 64%),var(--d-surface);border:1px solid var(--d-line);color:var(--d-ink);font-family:Inter,system-ui,sans-serif}
+.eb-confirm .eb-dlg-badge{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;margin-bottom:12px;background:var(--d-dsoft);border:1px solid var(--d-dline);color:var(--d-dtext)}
+.eb-confirm .eb-dlg-badge .ms{font-size:24px}
+.eb-confirm .eb-dlg-kicker{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--d-dtext);margin-bottom:5px}
+.eb-confirm .eb-dlg-title{margin:0;font-family:Newsreader,Georgia,serif;font-size:24px;font-weight:500;line-height:1.18;letter-spacing:-.015em;color:var(--d-ink)}
+.eb-confirm .eb-dlg-body{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--d-muted);max-width:36ch}
+.eb-confirm .eb-dlg-preview{width:100%;margin-top:14px;padding:11px 13px;border-radius:14px;display:flex;align-items:center;gap:11px;text-align:left;background:var(--d-surface2);border:1px solid var(--d-line)}
+.eb-confirm .eb-dlg-icon{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--d-solid);border:1px solid var(--d-line);color:var(--d-accent)}
+.eb-confirm .eb-dlg-icon .ms{font-size:18px}
+.eb-confirm .eb-dlg-meta{min-width:0;flex:1}
+.eb-confirm .eb-dlg-meta strong{display:block;font-size:13px;font-weight:600;color:var(--d-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb-confirm .eb-dlg-meta span{display:block;margin-top:1px;font-size:11.5px;color:var(--d-muted)}
+.eb-confirm .eb-dlg-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.eb-confirm .eb-dlg-actions button{height:44px;margin:0;border-radius:13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid var(--d-line);background:var(--d-surface2);color:var(--d-ink)}
+.eb-confirm .eb-dlg-actions .eb-yes{background:var(--d-danger);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(160,50,45,.28)}
+.eb-confirm .eb-dlg-link{margin-top:12px;padding:4px 8px;border:0;background:none;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:500;color:var(--d-accent);cursor:pointer}
+.eb-confirm .eb-dlg-link[hidden]{display:none}
+.eb-confirm .eb-dlg-link .ms{font-size:15px}

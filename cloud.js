@@ -90,13 +90,13 @@
       lastSync = new Date().toLocaleTimeString();
       lastError = '';
       signOutError = '';
-      show('Synced to cloud');
+      show('Synced to Cloud');
       if ((changed || tab === 'Settings') && !activeEdit && !document.activeElement?.matches('input,textarea,select')) render();
       return true;
     } catch (e) {
       console.error('Sync failed', e);
       lastError = e.message || String(e);
-      show('Saved here · cloud sync paused');
+      show('Saved Here · Cloud Sync Paused');
       return false;
     } finally {
       busy = false;
@@ -273,7 +273,7 @@
     if (tab !== 'Settings') return;
     const warnHTML = signOutError ? `<div class="settings-sync-warn" role="alert"><span class="ms">sync_problem</span><div><strong>Sign out paused — sync failed</strong><span>${esc(signOutError)}</span></div></div>` : '';
     const body = user
-      ? `<p class="sub">Signed in as ${esc(user.email)}.</p><p class="sub">Last synced: ${lastSync || 'not yet'}${lastError ? ' · Error: ' + esc(lastError) : ''}</p>${warnHTML}<div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out" ${signOutBusy ? 'disabled' : ''}>${signOutBusy ? 'Syncing before sign out…' : 'Sign out'}</button></div>`
+      ? `<p class="sub">Signed in as ${esc(user.email)}.</p><p class="sub">Last Synced: ${lastSync || 'not yet'}${lastError ? ' · Error: ' + esc(lastError) : ''}</p>${warnHTML}<div class="form-actions"><button class="btn" data-auth="sync">Sync now</button><button class="btn secondary" data-auth="out" ${signOutBusy ? 'disabled' : ''}>${signOutBusy ? 'Syncing before sign out…' : 'Sign out'}</button></div>`
       : `<p class="sub">You're using Ebenezer on this device without an account.</p><div class="form-actions"><button class="btn" data-auth="open-auth">Create account or sign in</button></div>`;
     document.querySelector('#app .page-heading')?.insertAdjacentHTML('afterend', `<section class="content-card"><h2>Account and Sync</h2>${client || !user ? body : '<p class="sub">Cloud is unavailable right now. Check your connection and reload.</p>'}</section>`);
   };
