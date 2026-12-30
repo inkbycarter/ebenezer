@@ -115,7 +115,9 @@
     btns.find(b=>b.dataset.place==='Settings')?.remove();
     const sheet=document.createElement('div');sheet.className='more-sheet';sheet.hidden=!more;rest.forEach(b=>sheet.appendChild(b));
     nav.insertAdjacentHTML('beforeend',`<button class="nav-button ${rest.some(b=>b.classList.contains('active'))?'active':''}" data-more><span class="nav-icon">⋯</span><span>More</span></button>`);nav.appendChild(sheet);paintMore();
-    document.querySelector('#app .subnav .active')?.scrollIntoView?.({block:'nearest',inline:'center'});
+    // Centre the active pill by scrolling only its row. scrollIntoView also moved the page, which made it jump on every redraw.
+    const pill=document.querySelector('#app .subnav .active');
+    if(pill){const row=pill.parentElement;row.scrollLeft+=pill.getBoundingClientRect().left-row.getBoundingClientRect().left-(row.clientWidth-pill.offsetWidth)/2;}
     if(tab==='Settings'){
       document.getElementById('app').insertAdjacentHTML('beforeend',`<section class="content-card"><h2>PIN Lock</h2><p class="sub">For this device only. It locks on opening and after a minute away. It stops casual snooping, not a determined person.</p><label>${saved()?'Current or new PIN':'New PIN'} (4 to 8 digits)${pinCapsuleHTML('pin-new','new-code','4 to 8 digits')}</label><div class="form-actions"><button class="btn" data-pin="set">${saved()?'Change PIN':'Turn on'}</button>${saved()?'<button class="btn secondary" data-pin="off">Turn off (enter PIN)</button>':''}</div></section>`);
       wirePin(document.querySelector('#app .settings-pin-capsule'),'4 to 8 digits');

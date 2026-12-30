@@ -1676,3 +1676,4 @@ html body .eb-confirm .eb-step>button.eb-step-btn{background:var(--d-solid);bord
 html body .eb-step>input[type="number"][type="number"]{border:0!important;background:transparent!important;box-shadow:none!important}
 html body .eb-confirm .eb-step:focus-within{border-color:var(--d-accent);box-shadow:0 0 0 3px var(--d-asoft)}
 #app .timer-card .form-grid label>input:not([type="number"]),#app .timer-card .form-grid label>select{width:100%!important}
+#app .eb-t-btn:disabled{opacity:.5;cursor:default}
