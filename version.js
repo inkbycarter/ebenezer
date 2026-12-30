@@ -1,8 +1,7 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.8';
+const APP_VERSION = '9.9.1';
 const WHATS_NEW = [
-  'A new delete and reset dialog that matches your theme and shows what you are removing',
-  'Tidier cloud sync status wording'
+  'Number boxes now have large − and + buttons that match your theme'
 ];
 
 (() => {

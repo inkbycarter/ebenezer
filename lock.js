@@ -101,7 +101,7 @@
     };
     document.addEventListener('keydown',onKey);
     input.focus();
-    el.querySelector('[data-forgot]').onclick=()=>{if(!confirm('This erases Ebenezer data on THIS device and signs you out. Anything not synced or backed up is lost. Continue?'))return;Object.keys(localStorage).filter(k=>/^(eb:|ebenezer|sb-)/i.test(k)).forEach(k=>localStorage.removeItem(k));location.reload();};
+    el.querySelector('[data-forgot]').onclick=async()=>{if(!await ebConfirm({icon:'warning',kicker:'Forgot PIN',title:'Erase this device?',body:'This erases Ebenezer data on this device and signs you out. Anything not synced or backed up is lost.',confirmText:'Erase and sign out'}))return;Object.keys(localStorage).filter(k=>/^(eb:|ebenezer|sb-)/i.test(k)).forEach(k=>localStorage.removeItem(k));location.reload();};
   }
   let left=0;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>60000)lock();});

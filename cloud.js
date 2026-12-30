@@ -472,7 +472,7 @@
     client = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     client.auth.onAuthStateChange(async event => {
       if (event !== 'PASSWORD_RECOVERY') return;
-      const p = prompt('New password (8 characters or more):');
+      const p = await ebConfirm({ icon: 'key', tone: 'accent', kicker: 'Account recovery', title: 'Set a new password', body: 'Use 8 characters or more.', field: { label: 'New password', type: 'password' }, confirmText: 'Change password' });
       if (p) {
         const { error } = await client.auth.updateUser({ password: p });
         toast(error ? error.message : 'Password changed.');
