@@ -1,7 +1,7 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.9.2';
+const APP_VERSION = '9.9.3';
 const WHATS_NEW = [
-  'The screen now stays put when you pause, resume or take a break'
+  'A neater, centred loading screen'
 ];
 
 (() => {

@@ -7,16 +7,18 @@
   <meta name="description" content="A personal command centre for faith, discipline, learning and intentional growth.">
   <title>Ebenezer</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-192.png?v=9.9.2">
-  <link rel="icon" type="image/png" href="favicon.png?v=9.9.2">
-  <link rel="stylesheet" href="styles.css?v=9.9.2">
+  <link rel="apple-touch-icon" href="icon-192.png?v=9.9.3">
+  <link rel="icon" type="image/png" href="favicon.png?v=9.9.3">
+  <link rel="stylesheet" href="styles.css?v=9.9.3">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
-  <link rel="stylesheet" href="stitch.css?v=9.9.2">
+  <link rel="stylesheet" href="stitch.css?v=9.9.3">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=add,arrow_back,auto_stories,book_2,check_circle,cloud_off,coffee,delete,delete_forever,delete_sweep,directions_run,download,edit,edit_note,error,fitness_center,key,lock_reset,mail,menu_book,pause,play_arrow,push_pin,schedule,sync_problem,timer,visibility,visibility_off,warning,wifi_off">
   <style>html.eb-init-locked .app-shell,html.eb-init-auth .app-shell,html.eb-init-locked .sidebar,html.eb-init-auth .sidebar,html.eb-init-bottom .sidebar{display:none!important;opacity:0!important;visibility:hidden!important}html:not(.eb-ready) .sidebar{opacity:0!important;visibility:hidden!important}</style>
-  <script>(()=>{try{const r=document.documentElement;if(localStorage.getItem('eb:layout')==='bottom')r.classList.add('eb-init-bottom');const p=JSON.parse(localStorage.getItem('eb:pin')||'null');if(p&&p.salt&&p.hash)r.classList.add('eb-init-locked');const m=localStorage.getItem('eb:auth-mode');if(m!=='signed-in'&&m!=='offline')r.classList.add('eb-init-auth');}catch{}})();</script>
+  <script>(()=>{try{const r=document.documentElement;if(localStorage.getItem('eb:layout')==='bottom')r.classList.add('eb-init-bottom');const p=JSON.parse(localStorage.getItem('eb:pin')||'null');if(p&&p.salt&&p.hash)r.classList.add('eb-init-locked');const th=localStorage.getItem('eb:theme');if(th)r.dataset.theme=th;const m=localStorage.getItem('eb:auth-mode');if(m!=='signed-in'&&m!=='offline')r.classList.add('eb-init-auth');}catch{}})();</script>
 </head>
 <body>
+  <style>#boot{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg,#f6f6f1);color:var(--muted,#6f7a71)}#boot img{width:84px;height:84px;border-radius:22px}#boot p{margin:0}#boot .loader{margin:0}html.eb-ready #boot,body:has(#auth-gate) #boot,body:has(#lock) #boot{display:none}html:not(.eb-ready) .app-shell{visibility:hidden}</style>
+  <div id="boot" role="status"><img src="icon-192.png" alt=""><span class="loader"></span><p>Preparing your space…</p></div>
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="Ebenezer home">
@@ -52,11 +54,11 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="config.js"></script>
-  <script src="app.js?v=9.9.2" defer></script>
-  <script src="enhancements.js?v=9.9.2" defer></script>
-  <script src="cloud.js?v=9.9.2" defer></script>
+  <script src="app.js?v=9.9.3" defer></script>
+  <script src="enhancements.js?v=9.9.3" defer></script>
+  <script src="cloud.js?v=9.9.3" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script src="lock.js?v=9.9.2" defer></script>
-  <script src="version.js?v=9.9.2" defer></script>
+  <script src="lock.js?v=9.9.3" defer></script>
+  <script src="version.js?v=9.9.3" defer></script>
 </body>
 </html>
