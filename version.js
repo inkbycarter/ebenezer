@@ -1,7 +1,7 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.9.3';
+const APP_VERSION = '9.9.5';
 const WHATS_NEW = [
-  'A neater, centred loading screen'
+  'A new star atlas for your push-up and sit-up challenge', 'Start a new semester from your Academic Profile', 'The − and + buttons in number boxes now line up'
 ];
 
 (() => {

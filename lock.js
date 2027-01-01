@@ -514,7 +514,7 @@
   let lastOcc={id:'winter',label:'Winter',line:'',fx:'snow',isHoliday:false};
   const paint=()=>{let zone=all('profile')[0]?.timezone||undefined;const d=new Date(),f=o=>{try{return new Intl.DateTimeFormat('en-GB',{...o,timeZone:zone}).format(d)}catch{zone=undefined;return new Intl.DateTimeFormat('en-GB',o).format(d)}};
     const y=+f({year:'numeric'}),m=+f({month:'numeric'}),day=+f({day:'numeric'}),yy=Math.max(2027,y),len=(Date.UTC(yy+1,0,1)-Date.UTC(yy,0,1))/864e5,n=Math.round((Date.UTC(y,m-1,day)-Date.UTC(yy,0,1))/864e5)+1,h=+f({hour:'2-digit',hourCycle:'h23'});
-    const note=n<1?`${1-n} day${n?'s':''} until 2027`:`Reading day ${n} of ${len}`;
+    const note=n<1?`${1-n} day${n?'s':''} until 2027`:`Reading Day ${n} of ${len}`;
     $('#top-date').innerHTML=`<strong>${f({weekday:'short'})}, ${f({month:'short'})} ${day}</strong><i class="sep"></i><span>${note}</span>`;
     $('#year-bar').innerHTML=n>0?`<i style="--p:${n/len*100}%"></i>`:'';
     const occ=detectOccasion(y,m,day);lastOcc=occ;syncFx(occ);

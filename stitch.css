@@ -1677,3 +1677,70 @@ html body .eb-step>input[type="number"][type="number"]{border:0!important;backgr
 html body .eb-confirm .eb-step:focus-within{border-color:var(--d-accent);box-shadow:0 0 0 3px var(--d-asoft)}
 #app .timer-card .form-grid label>input:not([type="number"]),#app .timer-card .form-grid label>select{width:100%!important}
 #app .eb-t-btn:disabled{opacity:.5;cursor:default}
+/* styles.css adds space above any button that follows an input; not inside number boxes */
+#app .eb-step>input+button.eb-step-btn{margin:0}
+
+/* Push-up and sit-up challenge: celestial atlas */
+#app .lad{--push:#b4600f;--sit:#2c66ad;--both:#6a48b8;display:flex;flex-direction:column;gap:16px}
+:root[data-theme="dark"] #app .lad,:root[data-theme="cool"] #app .lad{--push:#f5a962;--sit:#7eb0eb;--both:#fde6c4}
+#app .lad button{margin:0;font-family:inherit;color:var(--ink);cursor:pointer;box-shadow:none;min-width:0;letter-spacing:normal;text-transform:none}
+#app .lad button:disabled{opacity:.45;cursor:default}
+#app .lad h2,#app .lad h3,#app .lad p{margin:0}
+#app .lad h3{font-size:18px;font-weight:500}
+#app .lad .pu{--c:var(--push)}#app .lad .su{--c:var(--sit)}
+.lad-heroes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#app .lad .lad-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border-radius:22px;border:1px solid var(--line);background:var(--surface);text-align:left;transition:background .25s,border-color .25s}
+#app .lad .lad-hero.on{border-color:color-mix(in srgb,var(--c) 60%,transparent);background:linear-gradient(90deg,var(--surface),color-mix(in srgb,var(--c) 22%,var(--surface)))}
+.lad-hero-text{display:flex;flex-direction:column;gap:3px}
+.lad-eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lad-name{font-family:Newsreader,Georgia,serif;font-size:24px;line-height:1.15}
+.lad-hint{font-size:12.5px;color:var(--muted)}
+.lad-seal{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line)}
+#app .lad .on .lad-seal{background:var(--c);color:var(--surface);border-color:transparent;box-shadow:0 0 24px color-mix(in srgb,var(--c) 55%,transparent)}
+#app .lad .lad-atlas{display:flex;flex-direction:column;gap:16px;margin:0}
+.lad-head,.lad-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lad-head>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lad-head span,.lad-row span,.lad-legend{font-size:12px;color:var(--muted)}
+.lad-row.top{align-items:flex-start;flex-wrap:nowrap}
+.lad-legend{display:flex;gap:14px}
+.lad-legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--push)}
+.lad-legend .sit::before{background:var(--sit)}.lad-legend .both::before{background:var(--both)}
+.lad-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+#app .lad .lad-month{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+#app .lad .lad-month.on{border-color:var(--sit);background:color-mix(in srgb,var(--sit) 15%,var(--surface-2))}
+.lad-month b{font-size:12px}.lad-month span{font-size:10px;color:var(--muted)}
+.lad-month>i{width:100%;height:3px;border-radius:9px;background:var(--line);overflow:hidden}
+.lad-month>i>i{display:block;height:100%;background:linear-gradient(90deg,var(--push),var(--sit))}
+.lad-work{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}
+.lad-side{display:flex;flex-direction:column;gap:12px}
+.lad-panel{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;border:1px solid var(--line);min-width:0}
+.lad-week,.lad-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.lad-week span{text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--muted)}
+.lad-blank{border:1px dashed var(--line);border-radius:12px;opacity:.5}
+#app .lad .lad-day{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-height:52px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);text-align:left}
+#app .lad .lad-day.later{opacity:.6}
+#app .lad .lad-day.today{border-color:var(--sit)}
+#app .lad .lad-day.push{--c:var(--push)}#app .lad .lad-day.sit{--c:var(--sit)}#app .lad .lad-day.both{--c:var(--both)}
+#app .lad .lad-day:is(.push,.sit,.both){border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 15%,var(--surface-2))}
+#app .lad .lad-day.sel{outline:2px solid var(--sit);outline-offset:-2px}
+.lad-top{display:flex;justify-content:space-between;align-items:center}
+.lad-top b{font-size:12px}
+.lad-top i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--line))}
+.lad-day:is(.push,.sit,.both) .lad-top i{box-shadow:0 0 8px var(--c)}
+.lad-reps{font-size:10px;color:var(--muted);white-space:nowrap}.lad-reps em{font-style:normal}
+.lad-sky{width:100%;height:auto;overflow:visible}
+.lad-sky polyline{fill:none;stroke:var(--muted);stroke-opacity:.35;stroke-width:1.2;stroke-dasharray:3 3}
+.lad-star{fill:var(--muted);fill-opacity:.45}
+.lad-star.sel{stroke:var(--sit);stroke-width:1.6}
+.lad-star.push{fill:var(--push);fill-opacity:1}.lad-star.sit{fill:var(--sit);fill-opacity:1}
+.lad-star.both{fill:var(--both);fill-opacity:1;filter:drop-shadow(0 0 5px var(--both))}
+.lad-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lad-stats div{display:flex;flex-direction:column;padding:8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.lad-stats b{font-size:14px}.lad-stats span{font-size:10.5px;color:var(--muted)}
+.lad-badge{font-style:normal;white-space:nowrap;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.lad-badge.both{color:var(--both)}
+.lad-ticks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .lad .lad-tick{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;font-weight:600}
+#app .lad .lad-tick.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--surface))}
+@media(max-width:1050px){.lad-months{grid-template-columns:repeat(6,minmax(0,1fr))}.lad-work{grid-template-columns:1fr}}
+@media(max-width:600px){.lad-heroes{grid-template-columns:1fr;gap:10px}#app .lad .lad-atlas{padding:14px 10px}.lad-panel{padding:10px 8px}.lad-week,.lad-grid{gap:3px}#app .lad .lad-day{min-height:46px;padding:4px;border-radius:9px}.lad-reps em{display:none}.lad-top i{width:6px;height:6px}}
