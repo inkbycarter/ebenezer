@@ -1744,3 +1744,7 @@ html body .eb-confirm .eb-step:focus-within{border-color:var(--d-accent);box-sha
 #app .lad .lad-tick.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--surface))}
 @media(max-width:1050px){.lad-months{grid-template-columns:repeat(6,minmax(0,1fr))}.lad-work{grid-template-columns:1fr}}
 @media(max-width:600px){.lad-heroes{grid-template-columns:1fr;gap:10px}#app .lad .lad-atlas{padding:14px 10px}.lad-panel{padding:10px 8px}.lad-week,.lad-grid{gap:3px}#app .lad .lad-day{min-height:46px;padding:4px;border-radius:9px}.lad-reps em{display:none}.lad-top i{width:6px;height:6px}}
+/* Number boxes are the same size as the text fields beside them */
+html body #app .eb-step{width:280px;max-width:100%}
+html body #app .timer-card .eb-step{width:100%}
+html body #app .eb-step>input[type="number"][type="number"]{width:auto!important;height:36px!important;min-height:0!important;padding:0 4px!important}

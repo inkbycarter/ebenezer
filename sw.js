@@ -1,4 +1,4 @@
-const CACHE='ebenezer-shell-v53';
+const CACHE='ebenezer-shell-v54';
 const FILES=['./','./index.html','./styles.css','./stitch.css','./app.js','./enhancements.js','./cloud.js','./lock.js','./logo.png','./mark-light.png','./mark-dark.png','./favicon.png','./config.js','./version.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./badge.png'];
 // Outside libraries and fonts, saved so the app still opens with no internet.
 const LIB_HOSTS=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
