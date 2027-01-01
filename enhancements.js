@@ -438,7 +438,16 @@ function ladderPanel(date){const n=daysBetween('2027-01-01',date)+1,x=all('ladde
  const btn=(k,name)=>`<button class="btn ${x[k]?'':'secondary'}" data-rep="${k}|${date}" ${later?'disabled':''}>${x[k]?'✓ ':''}${n} ${name}${n>1?'s':''}</button>`;
  return `<h3>Day ${n} · ${fmtDate(date)}</h3><div class="form-actions">${btn('pu','push-up')}${btn('su','sit-up')}</div>${later?'<p class="sub">Unlocks on the day.</p>':''}`;}
 function bubbles(attr,state,sel){let h='';for(let i=0;i<365;i++){const d=day27(i);h+=`<button class="bubble ${state(d)} ${d===sel?'picked':''}" data-${attr}="${d}" title="Day ${i+1} · ${fmtDate(d)}" aria-label="Day ${i+1}"></button>`;}return `<div class="bubbles">${h}</div>`;}
-function ladderCard(){return ladderDay()?`<section class="content-card"><h2>Daily Workout Challenge</h2>${ladderPanel(inYear())}</section>`:'';}
+// Today's card is a doorway: a little night sky of this month's stars. Lighting happens in the atlas.
+function ladderCard(){if(!ladderDay())return '';
+ const d=inYear(),n=daysBetween('2027-01-01',d)+1,mi=+d.slice(5,7)-1,len=new Date(2027,mi+1,0).getDate(),map=new Map(all('ladder').map(l=>[l.date,l]));
+ const t=map.get(d)||{},done=t.pu&&t.su,s=n>1?'s':'';
+ const pts=Array.from({length:len},(_,i)=>{const k=i/(len-1);return [(10+k*320).toFixed(1),(50+Math.sin(k*Math.PI*2.5+mi*.9)*24+Math.cos(k*Math.PI*1.3+mi*.5)*8).toFixed(1),`2027-${String(mi+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`];});
+ const stars=pts.map(([x,y,day])=>{const v=map.get(day)||{},kind=v.pu&&v.su?'both':v.pu?'push':v.su?'sit':'',now=day===d;
+  return (now&&!done?`<circle class="door-ring" cx="${x}" cy="${y}" r="11"/>`:'')+`<circle class="door-star ${kind}${now?' now':''}" cx="${x}" cy="${y}" r="${now?(done?7:5.5):kind?3.6:2.2}"/>`;}).join('');
+ const line=done?'✦ Aligned. Today’s star is lit.':t.pu?'Half-lit. Your sit-ups are waiting.':t.su?'Half-lit. Your push-ups are waiting.':'Your star is waiting. Tap to light it.';
+ return `<button type="button" class="door${done?' done':''}" data-atlas><span class="door-head"><span><b>Day ${n}</b><small>${n} push-up${s} · ${n} sit-up${s}</small></span><i aria-hidden="true">›</i></span><svg viewBox="0 0 340 100" aria-hidden="true"><polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>${stars}</svg><span class="door-line">${line}</span></button>`;}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-atlas]'))return;tab='Physical Growth';sub='challenges';activeEdit=null;pickL=null;render();scrollTo(0,0);});
 // Celestial atlas: each day is a star. Amber is push-ups, blue is sit-ups, both lights it fully.
 const SKY=[['January','Capricornus · Dawn'],['February','Aquarius · Still Waters'],['March','Pisces · Equinox'],['April','Aries · First Light'],['May','Taurus · Steadfast'],['June','Gemini · Solstice'],['July','Cancer · High Summer'],['August','Leo · Courage'],['September','Virgo · Harvest'],['October','Libra · Balance'],['November','Scorpius · Endurance'],['December','Sagittarius · Crown']];
 function ladderHistory(){

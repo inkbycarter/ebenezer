@@ -1748,3 +1748,22 @@ html body .eb-confirm .eb-step:focus-within{border-color:var(--d-accent);box-sha
 html body #app .eb-step{width:280px;max-width:100%}
 html body #app .timer-card .eb-step{width:100%}
 html body #app .eb-step>input[type="number"][type="number"]{width:auto!important;height:36px!important;min-height:0!important;padding:0 4px!important}
+
+/* Today's doorway into the star atlas: a night sky in every theme */
+html body #app button.door{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;box-sizing:border-box;margin:0 0 18px;padding:16px 18px 14px;border-radius:22px;border:1px solid #263246;background:radial-gradient(circle at 40% 20%,#1a2740,#121925 70%);color:#e8eef7;text-align:left;font-family:inherit;box-shadow:none;cursor:pointer}
+html body #app button.door.done{border-color:#8a7d63;box-shadow:0 0 26px rgba(253,230,196,.18)}
+.door-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.door-head b{display:block;font:500 24px Newsreader,Georgia,serif}
+.door-head small,.door-line{font-size:13px;font-weight:400;color:#9dabc0}
+.door-head i{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #34425a;display:grid;place-items:center;font-style:normal;font-size:18px}
+.door svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
+.door polyline{fill:none;stroke:#8b99ad;stroke-opacity:.3;stroke-dasharray:3 4}
+.door-star{fill:#8b99ad;fill-opacity:.45}
+.door-star.push{fill:#f5a962;fill-opacity:1}.door-star.sit{fill:#7eb0eb;fill-opacity:1}
+.door-star.both{fill:#fde6c4;fill-opacity:1;filter:drop-shadow(0 0 5px #fde6c4)}
+.door-star.now:not(.both){stroke:#7eb0eb;stroke-width:2}
+.door-star.now:not(.both,.push,.sit){fill:#1d2738;fill-opacity:1}
+.door-ring{fill:none;stroke:#7eb0eb;transform-box:fill-box;transform-origin:center;animation:door-pulse 2s ease-in-out infinite}
+@keyframes door-pulse{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.6;transform:scale(1.25)}}
+.door.done .door-line{color:#fde6c4}
+@media(prefers-reduced-motion:reduce){.door-ring{animation:none;opacity:.35}}
