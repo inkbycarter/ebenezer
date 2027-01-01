@@ -1,7 +1,7 @@
 // The app's version and what changed. Edit these two when you release something new.
-const APP_VERSION = '9.9.7';
+const APP_VERSION = '9.9.8';
 const WHATS_NEW = [
-  'Today now shows your stars. Tap them to open the atlas', 'A new star atlas for your push-up and sit-up challenge', 'Start a new semester from your Academic Profile', 'The − and + buttons in number boxes now line up'
+  'A wider Study Timer with a bigger ring, today’s total and a colour for paused and break', 'Today now shows your stars. Tap them to open the atlas', 'A new star atlas for your push-up and sit-up challenge', 'Start a new semester from your Academic Profile', 'The − and + buttons in number boxes now line up'
 ];
 
 (() => {

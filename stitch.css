@@ -1767,3 +1767,26 @@ html body #app button.door.done{border-color:#8a7d63;box-shadow:0 0 26px rgba(25
 @keyframes door-pulse{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.6;transform:scale(1.25)}}
 .door.done .door-line{color:#fde6c4}
 @media(prefers-reduced-motion:reduce){.door-ring{animation:none;opacity:.35}}
+
+/* Study page: one centred width, two-column timer, a colour for each state */
+.study-page{width:min(1000px,100%);margin:0 auto}
+.study-page .timer-halo{width:100%;--d-lav:#6b4fb8;--d-lsoft:rgba(107,79,184,.16)}
+:root[data-theme="cool"] .study-page .timer-halo,:root[data-theme="dark"] .study-page .timer-halo{--d-lav:#b79cf2;--d-lsoft:rgba(183,156,242,.2)}
+.eb-t-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"dial side" "dial work";grid-template-rows:auto 1fr;gap:16px 24px}
+.eb-t-side{grid-area:side}.eb-t-work{grid-area:work;display:flex;flex-direction:column;gap:16px}
+.eb-t-grid .eb-t-dial{grid-area:dial;justify-content:center}
+.eb-t-grid .eb-t-ring{width:min(320px,100%);height:auto;aspect-ratio:1}
+.eb-t-grid .eb-t-time{font-size:60px}
+#app .eb-t-grid .eb-t-notes textarea{min-height:130px}
+.eb-t-grid .eb-t-actions{flex-direction:column;align-items:stretch}
+.eb-t-grid .eb-t-main{display:grid;grid-template-columns:1fr 1fr}
+#app .eb-t-grid button.eb-t-btn.is-save{grid-column:1/-1}
+#app .timer-card .eb-t-sub strong{color:var(--d-ink)}
+.timer-card.is-break{background:radial-gradient(95% 48% at 50% 0%,var(--d-lsoft),transparent 68%),var(--d-surface)}
+.is-break .eb-t-status{background:var(--d-lsoft);color:var(--d-lav)}
+.is-break .eb-t-arc{stroke:var(--d-lav)}.is-break .eb-t-goal{color:var(--d-lav)}.is-break .eb-t-bar div{background:var(--d-lav)}
+#app .timer-card.is-paused button.eb-t-btn.is-primary{background:var(--d-gold)}
+#app .timer-card.is-break button.eb-t-btn.is-primary{background:var(--d-lav)}
+@media(max-width:760px){.eb-t-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "dial" "work";grid-template-rows:auto}
+.eb-t-grid .eb-t-ring{width:min(250px,100%)}.eb-t-grid .eb-t-time{font-size:44px}#app .eb-t-grid .eb-t-notes textarea{min-height:90px}}
+@media(min-width:1000px){#app.page-content:has(.study-page){max-width:930px}}
